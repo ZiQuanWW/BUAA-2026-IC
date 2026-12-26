@@ -65,8 +65,8 @@ function fitMath(n=document){
  for(const [el] of more)el.classList.add('panmath')
 }
 const sections=[
- [['home','LayoutDashboard','学习总览'],['map','Network','知识图谱'],['lab','FlaskConical','互动实验']],
- [['case','Route','一题串联九章'],['scope','ClipboardCheck','考点清单'],['formula','SquareFunction','公式与方法'],['recall','PanelsTopLeft','闭卷回忆'],['quiz','ListChecks','随堂自测'],['exam','ScrollText','作业与课堂题'],['papers','Timer','限时练习']],
+ [['home','LayoutDashboard','学习总览'],['start','Route','零基础入门'],['map','Network','知识图谱'],['lab','FlaskConical','互动实验']],
+ [['case','Route','一题串联九章'],['scope','ClipboardCheck','考点清单'],['check','PencilLine','换题自检'],['formula','SquareFunction','公式与方法'],['recall','PanelsTopLeft','闭卷回忆'],['quiz','ListChecks','随堂自测'],['exam','ScrollText','作业与课堂题'],['papers','Timer','限时练习']],
  [['experiments','Activity','实验要求'],['saved','Bookmark','错题与收藏'],['library','LibraryBig','资料库']]
 ];
 const navNames={...Object.fromEntries(sections.flat().map(([k,i,v])=>[k,v])),chapter:'章节学习',lesson:'小节精讲',questions:'作业与课堂题',examq:'作业与课堂题',train:'变式计算',practice:'随堂自测',paper:'限时练习',progress:'学习记录',read:'资料库'};
@@ -88,7 +88,7 @@ function side(){
 }
 function topLine(){
  const l=route==='lesson'&&ls(args[0]),ch=route==='chapter'&&CH[+args[0]],e=route==='examq'&&ex(args[0]);
- let sub=l?A('chapter/'+l.ch,CH[l.ch].name):e?A('exam','作业与课堂题'):'',t=l?.title||ch?.name||(e?e.id+' '+e.title:navNames[route]||'学习总览');
+ let sub=l?A('chapter/'+l.ch,CH[l.ch].name):e?A('exam','作业与课堂题'):'',t=l?.title||ch?.name||(e?e.id+' '+e.title:route==='scope'&&args[0]==='plan'?'按教学计划核对复习范围':route==='check'&&get(TRAN,args[0])?get(TRAN,args[0]).title:route==='start'&&pathItem(args[0])?pathItem(args[0]).title:navNames[route]||'学习总览');
  const slash='<span class="slash">/</span>';
  $('#top').innerHTML=`<div class="topinner">${ib('menu','Menu','展开课程目录','','menu')}<div class="crumb">${route!=='home'?A('home','学习总览')+slash:''}${sub?sub+slash:''}<b>${esc(t)}</b></div><div class="toptools">${A('library/source',I('LibraryBig',18)+'<span>资料库</span>','top-library iconbtn','aria-label="课程资料库" title="课程资料库"')}${B('search',I('Search',17)+'<span>搜索知识点、题目</span><kbd>⌘ K</kbd>','searchbtn','','aria-label="搜索"')}${ib('theme',S.theme==='dark'?'Sun':'Moon',S.theme==='dark'?'切换浅色':'切换深色')}${ib('settings','Settings2','阅读设置与进度备份')}</div></div>`;
  document.title=(route==='home'?'集成电路与系统分析设计方法 · 北航 2026':t+' · 集成电路与系统分析设计方法')
@@ -179,12 +179,12 @@ const quick=(p,icon,t,sub)=>A(p,`<i>${I(icon,22)}</i><div><h3>${t}</h3><p>${sub}
 function home(){
  const last=ls(S.last);
  return `<section class="hero"><div class="hero-copy"><div class="eyetag"><span class="line"></span>集成电路与系统分析设计方法</div>
- <h1>从晶体管到稳定反馈</h1><p>沿着一段微弱信号，看电流怎样被控制，电压怎样被放大，反馈怎样改变增益与带宽。</p>
- <div class="actions">${A(last?'lesson/'+last.id+(S.anchor?'/'+S.anchor:''):'lesson/101',I('BookOpen')+(last?'继续学习 '+sec(last):'开始第一章'),'btn primary')}${A('quiz/diag',I('ListChecks')+'入门自测','btn light')}</div>
+ <h1>从晶体管到稳定反馈</h1><p>第一次学电路，先从电源、电阻和一根导线开始。沿着信号往下走，看晶体管怎样放大它，反馈又怎样让它稳定下来。</p>
+ <div class="actions">${last?A('lesson/'+last.id+(S.anchor?'/'+S.anchor:''),I('BookOpen')+'继续学习 '+sec(last),'btn primary')+A('start',I('Route')+'零基础入门','btn light'):A('start',I('Route')+'零基础入门','btn primary')+A('lesson/101',I('BookOpen')+'开始第一章','btn light')}</div>
  ${last?A('chapter/'+last.ch,'上次读到 · '+last.title,'textlink resumenote'):''}</div>
  <div class="hero-art"><div id="heroArt">${heroGraphic()}</div>
  <div class="hero-control"><label for="gainSlide">反馈电阻 <i>R<sub>f</sub></i></label><input type="range" id="gainSlide" min="0" max="160" step="10" value="50"><output id="gainValue" for="gainSlide">6 倍</output>${B('hero',`<span id="gainNote">同相</span>${I('CircleHelp',15)}`,'inline explainbtn','','aria-label="查看同相比例放大器的原理"')}</div></div></section>
- ${section('章节路线',A('map',I('Network',16)+'查看知识图谱','textlink'))}
+ ${section('章节路线',A('quiz/diag',I('ListChecks',16)+'入门自测','textlink')+A('map',I('Network',16)+'查看知识图谱','textlink'))}
  <div class="chapcards">${CH.slice(1).map(chapterCard).join('')}</div>
  ${section('复习工具',A('library/source',I('LibraryBig',16)+'资料与来源','textlink'))}
  <div class="quickgrid">
@@ -207,8 +207,9 @@ function chapter(n){
  return `<div class="chapter-page ch${n}"><section class="card chapterintro"><div><div class="eyetag">${chap(n)} · ${arr.length} 个小节</div>
  <h1>${c.title}</h1><p>${c.q}${c.guide}</p>
  <div class="actions">${A('lesson/'+start.id,I('BookOpen',17)+(m&&m<arr.length?'继续本章':'开始学习'),'btn primary')}${chQuiz(n)}${pdf(n,1,n?'本章课件':'教学计划','btn small')}</div></div><div class="bigchapterart">${miniArt(n)}</div></section>
- <div class="twocol"><div>${section('学习路线',A('map/'+n,I('Network',16)+'本章图谱','textlink'))}
+ <div class="fp-chapter">${introductionLink(n)}${n?JOURNEY.filter(a=>a.ch===n).slice(1).map(a=>A('start/'+a.id,I('Route',17)+'<span>新手带练 · '+esc(a.title)+'</span>'+I('ChevronRight',15),'first-route')).join(''):''}</div><div class="twocol"><div>${section('学习路线',A('map/'+n,I('Network',16)+'本章图谱','textlink'))}
  <div class="card grouped">${arr.map(lessonRow).join('')}</div>
+ ${n?transPanel(n):''}
  ${e.length?section('对应练习',A('exam/ch'+n,'筛选本章题目 '+I('ArrowRight',15),'textlink'))+'<div class="card grouped">'+e.map(exRow).join('')+'</div>':baseAgenda()}</div>
  <aside class="rightcol"><div class="card rail"><h3>${I('ChartNoAxesColumn')}本章进度</h3>${bar(m,arr.length)}
  <div class="spread caption">已读 ${m}/${arr.length}<span>自测通过 ${arr.filter(done).length}/${arr.length}</span></div>
@@ -238,7 +239,7 @@ const connections=[
 ];
 function jumpBtn(l,id,icon,t,cl='railitem'){return B('jump',I(icon,16)+`<span>${t}</span>`,cl,id)}
 function lessonsNav(l){
- const toc=[['intro','Route','本节路线'],...l.units.map((u,i)=>['u'+i,'BookOpen',u.title]),...l.examples.map((v,i)=>['x'+i,'PencilLine',v.title]),['model','FlaskConical','互动实验'],['method','SquareFunction','方法与易错点'],['test','ListChecks','随堂自测'],['related','LibraryBig','相关题目与资料']];
+ const toc=[['begin','Lightbulb','零基础起步'],['intro','Route','本节路线'],...l.units.map((u,i)=>['u'+i,'BookOpen',u.title]),...l.examples.map((v,i)=>['x'+i,'PencilLine',v.title]),['model','FlaskConical','互动实验'],['method','SquareFunction','方法与易错点'],['test','ListChecks','随堂自测'],['related','LibraryBig','相关题目与资料']];
  return toc.map(([id,icon,t])=>jumpBtn(l,id,icon,t,'railitem '+(id.charAt(0)==='u'||id.charAt(0)==='x'?'lt-unit':'lt-major'))).join('')
 }
 function markBtn(k,txt=false){
@@ -259,8 +260,9 @@ function lesson(l){
  return `<div class="learning ch${l.ch}"><header class="lesson-head">
  <div class="spread"><div class="eyetag">${A('chapter/'+l.ch,chap(l.ch)+(l.ch?' · '+CH[l.ch].name:''))}<span>/</span> ${sec(l)}</div><div class="inline lesson-tools">${tools}</div></div>
  <h1>${l.title}</h1>
- <div class="lessonCounts">${jump('u0','BookOpen',l.units.length+' 个知识点')+jump('x0','PencilLine',l.examples.length+' 道例题')+jump('test','ListChecks',l.tests.length+' 道自测')+(e.length?jump('related','ScrollText',e.length+' 组配套题'):'')+jump('model','FlaskConical','互动实验')+A('recall/'+l.id,I('PanelsTopLeft',15)+'闭卷回忆','learnJump on')}</div></header>
+ <div class="lessonCounts">${jump('begin','Lightbulb','起步题')+jump('u0','BookOpen',l.units.length+' 个知识点')+jump('x0','PencilLine',l.examples.length+' 道例题')+jump('test','ListChecks',l.tests.length+' 道自测')+(e.length?jump('related','ScrollText',e.length+' 组配套题'):'')+jump('model','FlaskConical','互动实验')+A('recall/'+l.id,I('PanelsTopLeft',15)+'闭卷回忆','learnJump on')}</div></header>
  <div class="twocol"><article class="lessonbody">
+ ${sectionNav('begin','',firstLesson(l),'fp-begin')}
  ${sectionNav('intro','',`<div class="spread"><h2>${I('Route')}本节学习路线</h2>${B('hideEg',I(S.hide?'Eye':'EyeOff',15)+(S.hide?'显示例解':'先隐藏例解'),'inline hide-examples')}</div>
  <ul class="objectives">${l.units.map((u,i)=>`<li>${I('Check',15)}${B('jump',esc(u.title),'intro-unit','u'+i)}</li>`).join('')}</ul>
  <h3 class="lessonAsk">${l.ask}</h3>${P(l.lead)}
@@ -285,7 +287,7 @@ function lesson(l){
 function watchReader(l){
  const blocks=$$('.learnblock');
  const select=()=>{
-  const id=blocks.filter(b=>b.getBoundingClientRect().top<(innerWidth>675?160:122)).at(-1)?.id||'intro';
+  const id=blocks.filter(b=>b.getBoundingClientRect().top<(innerWidth>675?160:122)).at(-1)?.id||'begin';
   if($('.lesson-index .on')?.dataset.v!==id){
    $$('.lesson-index button').forEach(b=>b.classList.toggle('on',id===b.dataset.v));
    const active=$('.lesson-index .on'),parent=$('.lesson-index');
@@ -806,7 +808,7 @@ function singleStage(type){
  const a=mos?'栅':'基',b=mos?'源':'射',c=mos?'漏':'集';
  let w=transistor(210,155,mos?'nm':'n')+ct(274,160,mos?'M₁':'Q₁','start')+supply(252,37,mos?'VDD':'VCC');
  const input=base?wire('M252 203V222H110')+port(110,222,'vi'):wire('M180 155H105')+port(105,155,'vi');
- const fixed=base?wire('M180 155H105')+port(105,155,'VB'):follow?wire('M252 37V107'):degen?'':wire('M252 203V282')+ground(252,282);
+ const fixed=base?wire('M180 155H105')+port(105,155,mos?'VG':'VB'):follow?wire('M252 37V107'):degen?'':wire('M252 203V282')+ground(252,282);
  const output=follow?wire('M252 203V216H410')+pt(252,216)+port(410,216,'vo','start'):wire('M252 37V45M252 96V107M252 101H410')+resistor(252,45,51,true)+pt(252,101)+ct(271,76,mos?'RD':'RC','start')+port(410,101,'vo','start');
  const em=degen||follow?wire('M252 '+(degen?203:216)+'V226M252 274V282')+resistor(252,226,48,true)+ct(271,256,mos?'RS':'RE','start')+ground(252,282):base?pt(252,222)+wire('M252 222V231')+resistor(252,231,42,true)+ct(271,258,mos?'RS':'RE','start')+wire('M252 273V282')+ground(252,282):'';
  w+=net(0,input)+net(1,fixed+em)+net(2,output);
@@ -1071,6 +1073,7 @@ function examDetail(e){
  ${e.parts.map((p,j)=>questionBlock(e,j)).join('')}
  ${questionParams(e)}
  ${links.length?details(I('Link2',16)+'前题中的电路与条件 · '+links.length,links.map(id=>'<h3>'+A('examq/'+id,id+' '+ex(id).title,'textlink')+'</h3>'+questionBlock(ex(id),0)).join(''),false,'delayed'):''}
+ ${coachDetail(e)}
  ${details(I('PencilLine',16)+'写下我的解法',`<textarea id="examDraft" aria-label="我的解法" rows="6" maxlength="18000" placeholder="已知量、模型假设、关键方程与最后的数值……">${esc(S.notes[key])}</textarea><small class="smallnote">和本题笔记同步，输入时自动保存在本机。</small>`)}
  ${details(I('Lightbulb',16)+'起手提示',call(M(e.hint)),false,'exhint')}
  ${details(I('Target',16)+'核对结论与适用条件',P(e.key),false,'exkey')}
@@ -1130,14 +1133,15 @@ const chapterSet=k=>/^\d$/.test(k)?[CH[+k]]:CH;
 const navTotal=(labels)=>`<div class="statline">${labels.map(([t,x,n])=>`<div><span>${t}</span><b>${x}<small> / ${n}</small></b>${bar(x,n)}</div>`).join('')}</div>`;
 const scopeKeys=list=>list.flatMap(l=>lItems(l).map(([id])=>l.id+'/'+id));
 function scopePage(k){
+ if(k==='plan')return coveragePage();
  const items=chapterSet(k).flatMap(c=>by(c.id));
  return heads('考点清单','逐条判断自己能否解释原理、画出等效电路、独立复算。每一项都能跳到对应推导，掌握标记与正文同步。',A('formula'+(k?'/'+k:''),I('SquareFunction',16)+'公式与方法','btn small')+ib('print','Printer','打印本页'))+
- ctabs('scope',k)+`<div id="scopeStat" class="card"></div><div class="studyfilters"><input type="search" id="scopeText" placeholder="查考点、题型或小节" aria-label="搜索考点"><select id="scopeType" aria-label="考点类型"><option value="">全部条目</option><option value="u">知识点</option><option value="x">例题</option></select><select id="scopeStatus" aria-label="掌握情况"><option value="">全部进度</option><option value="new">待掌握</option><option value="yes">已掌握</option></select>${B('scopeAll','全部展开','btn small')+B('scopeNone','全部收起','btn small')}</div><div class="smallnote" id="scopeCount"></div><div class="iscope">`+
+ scopeFirst(k)+ctabs('scope',k)+`<div id="scopeStat" class="card"></div><div class="studyfilters"><input type="search" id="scopeText" placeholder="查考点、题型或小节" aria-label="搜索考点"><select id="scopeType" aria-label="考点类型"><option value="">全部条目</option><option value="u">知识点</option><option value="x">例题</option></select><select id="scopeStatus" aria-label="掌握情况"><option value="">全部进度</option><option value="new">待掌握</option><option value="yes">已掌握</option></select>${B('scopeAll','全部展开','btn small')+B('scopeNone','全部收起','btn small')}</div><div class="smallnote" id="scopeCount"></div><div class="iscope">`+
  chapterSet(k).map(c=>`<section class="isch ch${c.id}" data-sg="${c.id}">${section(chTitle(c),A('chapter/'+c.id,'本章目录 '+I('ArrowRight',15),'textlink'))}<div class="card grouped">`+by(c.id).map((l,j)=>{
   const exercises=forEx(l),num=numerical.some(([id])=>l.id===id);
   return `<details class="scopelesson" data-slesson="${l.id}" ${k!==undefined||j===0?'open':''}>
   <summary><i class="unitno">${sec(l)}</i><span>${l.title}</span><small data-stotal="${l.id}"></small>${I('ChevronDown',16)}</summary>
-  <div class="scbody">${P(l.ask)}<div class="scunits">${lItems(l).map(([id,u])=>{
+  <div class="scbody">${P(l.ask)}${A('lesson/'+l.id+'/begin',I('Calculator',15)+'起步题 · '+firstTag(l.id),'textlink')}<div class="scunits">${lItems(l).map(([id,u])=>{
    const key=l.id+'/'+id;
    return `<div class="scunit" data-sunit="${key}">${A('lesson/'+key,'<small>'+(id[0]==='u'?'知识':'例题')+' '+(+id.slice(1)+1)+'</small><b>'+esc(u.title)+'</b>')+partFlag(key)}</div>`
   }).join('')}</div>
@@ -1340,7 +1344,7 @@ function progressPage(){
  const trainings=Object.values(S.training),attempts=sum(trainings.map(t=>t.attempts||0)),solved=sum(trainings.map(t=>t.solved||0));
  return heads('学习记录','阅读、掌握和答题分别记录。重做题目后按最近一次结果统计，笔记和进度只保存在当前浏览器中。',B('backup',I('Download',16)+'导出备份','btn small primary')+B('settings',I('Upload',16)+'导入与设置','btn small'))+
  `<div class="card">${navTotal([['已读小节',readCount(),LS.length],['掌握知识与例题',keys.filter(k=>S.master[k]).length,keys.length],['已答对自测',ok,QS.length],['独立完成作业',eok,EX.length]])}
- <div class="smallnote statdetail">自测已做 ${attempted.length} 题，${attempted.length?'已答题正确率 '+percent(ok,attempted.length)+'%。':'答题后显示正确率。'}变式计算已提交 ${attempts} 次，答对 ${solved} 组。已练 ${CARDS.filter(hasRecall).length} 张回忆卡，${due} 张到期。</div></div>`+
+ <div class="smallnote statdetail">自测已做 ${attempted.length} 题，${attempted.length?'已答题正确率 '+percent(ok,attempted.length)+'%。':'答题后显示正确率。'}变式计算已提交 ${attempts} 次，答对 ${solved} 组。已练 ${CARDS.filter(hasRecall).length} 张回忆卡，${due} 张到期。</div><div class="tx-badge">${A('start','起步题独立算对 '+firstPass(Object.keys(FIRST))+' / '+Object.keys(FIRST).length,'textlink')+A('check','换题自检独立答对 '+transPassed()+' / '+TRAN.length,'textlink')}</div></div>`+
  section('下一步',A('saved','错题与收藏 '+I('ArrowRight',15),'textlink'))+
  `<div class="quickgrid">${last?quick('lesson/'+last.id+(S.anchor?'/'+S.anchor:''),'BookOpen','上次读到 '+sec(last),last.title):quick('lesson/101','BookOpen','从第一章开始',ls('101').title)}
  ${wrong().length?quick('saved/wrong','Repeat','待订正 '+wrong().length+' 项','先写错因，再独立复算'):next?quick('lesson/'+next.id,'BookOpenCheck','下一节未读内容',sec(next)+' '+next.title):quick('case','Route','串联九章','从指标复查整条信号链')}
@@ -1947,7 +1951,7 @@ function libraryPage(v='source'){
  const intro=heads('资料库','查课件页、原题和符号。输入题号或关键词，可以直接进入对应的讲解与练习。',B('search',I('Search',16)+'全站搜索','btn'));
  const base=intro+tabbar([['library/source','资料与来源'],['library/index','课件索引'],['library/term','符号速查 · '+TERMS.length],['library/book','教材目录'],['library/fix','题面核对']],'library/'+v);
  if(v==='source')return base+docList();
- if(v==='fix')return base+`<div class="card checks">${caveats.map(([t,s,ids])=>`<div><h3>${t}</h3>${P(s)}<div class="trail">${ids.split(' ').map(id=>A('examq/'+id,id+' '+ex(id).title,'ref')).join('')}</div></div>`).join('')}</div>`;
+ if(v==='fix')return base+`<div class="card checks">${caveats.map(([t,s,ids])=>`<div><h3>${t}</h3>${P(s)}<div class="trail">${ids[0]==='@'?A('start/'+ids.slice(1),'逐步验算','ref'):ids.split(' ').map(id=>A('examq/'+id,id+' '+ex(id).title,'ref')).join('')}</div></div>`).join('')}</div>`;
  const isbook=v==='book',terms=v==='term';
  const search=`<div class="indexfilter">${!isbook?`<select id="indexChapter" aria-label="按章筛选"><option value="">全部章节</option>${CH.map(c=>`<option value="${c.id}" ${args[1]===String(c.id)?'selected':''}>${chap(c.id)} · ${c.name}</option>`).join('')}</select>`:''}<input id="libText" aria-label="筛选资料" placeholder="${isbook?'输入印刷页码或目录关键词':terms?'名称、符号或解释':'概念、讲解或课件页码'}"><small id="libCount"></small></div>`;
  return base+(isbook?`<div class="card coursefiles"><div><b>按书上印刷页码打开</b><p>正文第 1 页对应扫描 PDF 第 20 页。</p></div><form class="actions" id="bookJump"><input type="number" min="1" max="821" value="71" required aria-label="书上页码"><button class="btn primary small">翻到这页</button></form></div>`:'')+search+'<div class="card grouped indexrows" id="libraryRows"></div>'
@@ -1963,6 +1967,8 @@ function filterLibrary(){
 }
 const containsPage=(range,k)=>/^\d+$/.test(k)&&range.split(',').some(seg=>{const a=seg.split('-').map(Number);return +k>=a[0]&&+k<=a.at(-1)});
 const caveats=[
+ ['第三章第 44–45 页 · JFET 选根','按图中 24 V、100 kΩ、16 kΩ 和 2 kΩ 的值，两个栅源电压解约为 −0.729 V 和 −3.671 V。不能凭正负号选择。反偏且未截止要求栅源电压位于 −2 V 到 0 V 之间，再检查漏源余量。','@jfet'],
+ ['第四章第 4 页 · 分压偏置的分母','分压偏置图中，基极电位减去基射压降就是发射极电阻上的电压。求发射极电流应除以发射极电阻，集电极电阻用来求集电极电压。还应检查基流是否拉低了分压点。','@bias'],
  ['1.20 · “线性区”可能有两种读法','题目讨论线性放大时，先判定是否指放大工作状态。若严格按 MOS 三极管区计算，跨导还依赖漏源电压，不能丢掉这个变量。','1.20'],
  ['2.17、2.18 · 按接线区分串并联','两管并联且等长时宽度相加。图 2.79 的中间节点连接前一管漏端与后一管源端，共栅、等宽并采用理想长沟道假设时等效长度相加。','2.17 2.18'],
  ['3.12 · 箭头与电阻标注','主解按图中 1 kΩ 电阻理解，另列理想电流源读法。两种假设对应不同的小信号阻抗，不能混用。','3.12'],
@@ -1976,8 +1982,11 @@ let searchPool=null;
 function searchIndex(){
  const arr=[];
  const row=(type,t,sub,path,m='',priority=4,code='')=>arr.push({type,t,sub,path,priority,code:code.toLowerCase(),name:norm(t),full:norm([t,sub,m].join(' '))});
+ TRAN.forEach(t=>row('自检',t.title,chap(t.ch)+' · 换题自检 '+t.id.toUpperCase(),'check/'+t.id,t.stem.join(' '),3));
+ JOURNEY.forEach(a=>row('带练',a.title,pathLabel(a)+' · '+a.summary,'start/'+a.id,JSON.stringify(a.blocks),2));
  LS.forEach(l=>{
   const sub=sec(l)+' · '+CH[l.ch].name;
+  row('入门',l.title+' · 起步题',sub+' · 先从直觉开始','lesson/'+l.id+'/begin',[l.first?.intro,l.first?.how,l.first?.test.q].join(' '),4);
   row('讲解',l.title,sub+' · '+l.ask,'lesson/'+l.id,[l.lead,l.formula,l.method,l.risk].join(' '),1,sec(l));
   (l.units||[]).forEach((u,i)=>row('知识点',u.title,sub+' · '+l.title,'lesson/'+l.id+'/u'+i,u.ask+u.body.join(''),3));
   (l.examples||[]).forEach((u,i)=>row('例题',u.title,sub+' · '+l.title,'lesson/'+l.id+'/x'+i,u.q,4));
@@ -2187,9 +2196,649 @@ async function printPage(button){
 
 
 
+// sketch
+function introSvg(){
+ const x=215,y=40;
+ const src=wire('M57 92V35H215M57 138V191H215')+ring(57,115,23)+ct(57,110,'+')+ct(57,131,'−')+ct(23,121,'6 V')+ground(215,191);
+ const rhs=resistor(x,35,156,true)+ct(245,119,'2 kΩ','start')+pt(x,35)+pt(x,191)+ct(225,28,'A','start',16)+ct(225,206,'B','start',16);
+ return `<svg class="intro-svg" viewBox="0 0 318 222" role="img" aria-label="6 伏电源驱动一个 2 千欧电阻，电流为 3 毫安"><g class="intro-paper">${grid(0,0,318,212,16,.11)}</g>${src+rhs}<g class="intro-current">${farrow(104,56,60,0)+ct(132,84,'3 mA')}</g></svg>`
+}
+register('start/wire',schema('识图 · 电源、电阻与闭合路径',236,
+ net(0,ring(105,119,29)+ct(105,113,'+')+ct(105,138,'−')+ct(51,125,'6 V'))+
+ net(1,wire('M105 90V45H376')+pt(105,45)+pt(376,45)+ct(105,28,'A')+ct(376,28,'A′')+ct(241,28,'6 V'))+
+ net(2,wire('M376 45V66M376 172V194')+resistor(376,66,106,true)+ct(430,124,'2 kΩ')+farrow(349,88,0,60)+ct(302,123,'3 mA'))+
+ net(3,wire('M376 194H105V148')+ground(244,194)+pt(244,194)+ct(376,218,'B')+ct(105,218,'0 V')),
+ [['电源','圆圈内用正负号标出电压的方向，上端比下端高 6 V。电源让电荷在外电路持续流动。'],['同一节点','手指从 A 沿导线走到 A′，中途没有经过元件。所以这两个位置相对地都为 6 V。'],['电阻','折线是一只 2 kΩ 电阻。箭头向下表示我们约定的正电流方向。6 V 除以 2 kΩ 正好是 3 mA。'],['地与回路','三条短横线是地。B 点与电源负端用导线相接，电位都是 0 V。电流流过电阻后，从下方导线回到电源。']]));
+function dividerBoard(){
+ const main=supply(144,34,'12 V')+resistor(144,34,96,true)+pt(144,130)+resistor(144,130,96,true)+ct(60,87,'30 kΩ')+wire('M144 130H310')+ground(144,226)+ct(144,262,'0 V')+ct(303,112,'输出')+ring(310,130);
+ const side=wire('M310 130H394')+resistor(394,130,96,true)+ground(394,226)+ct(454,184,'10 kΩ')+ct(394,262,'负载');
+ const fig=`<svg class="divider-fig" viewBox="0 0 504 280" role="img" aria-label="分压电路示意图，输出在两只电阻的公共点，下方的十千欧负载可接入或断开">${main}<g data-load-path hidden>${side}</g><g class="div-current">${farrow(183,52,0,51)}<text data-iv x="204" y="83">0.3 mA</text></g><g class="div-out"><text x="98" text-anchor="end" y="187" data-rv>10 kΩ</text><text x="215" y="167" data-vo>3.000 V</text></g></svg>`;
+ return `<div class="divider-board"><div class="spread"><b>${I('SlidersHorizontal',17)}调一调分压器</b>${B('firstResetDivider',I('RotateCcw',14)+'复位','inline tiny-first')}</div>${fig}
+ <label class="div-drag">下方电阻<input type="range" min="5" max="60" step="5" value="10" aria-label="下方电阻，单位千欧"><output>10 kΩ</output></label>
+ <label class="div-toggle"><input type="checkbox">接上 10 kΩ 负载</label><p class="div-msg" aria-live="polite">下半段等效电阻为 10 kΩ。电源提供 0.300 mA，输出为 3.000 V。</p></div>`
+}
+function dividerUpdate(board){
+ if(!board)return;
+ const r=+$('input[type=range]',board).value,load=$('input[type=checkbox]',board).checked,re=load?r*10/(r+10):r,i=12/(30+re),out=i*re;
+ $('[data-load-path]',board).toggleAttribute('hidden',!load);
+ $('output',board).textContent=$('[data-rv]',board).textContent=r+' kΩ';
+ $('[data-iv]',board).textContent=i.toFixed(3)+' mA';$('[data-vo]',board).textContent=out.toFixed(3)+' V';
+ $('.div-msg',board).textContent=`下半段等效电阻为 ${+re.toFixed(3)} kΩ。电源提供 ${i.toFixed(3)} mA，输出为 ${out.toFixed(3)} V。${load?'与空载相比，电压下降了 '+(12*r/(30+r)-out).toFixed(3)+' V。':''}`
+}
+function pins(m){
+ const y=158,gate=m?'G':'B',top=m?'D':'C',low=m?'S':'E';
+ const head=net(0,supply(267,38,m?'3 V':'6 V')+resistor(267,38,72,true)+ct(303,79,m?'Rᴅ':'Rᴄ','start')+pt(267,110)+wire('M267 110H367')+port(367,110,top+' · '+(m?'漏极':'集电极'),'start'));
+ const control=net(1,wire('M195 158H144')+port(144,158,gate+' · '+(m?'栅极':'基极'))+ct(90,186,m?'控制电压':'控制输入','middle',15)+transistor(225,y,m?'nm':'n'));
+ const down=net(2,pt(267,206)+wire('M267 206V237M267 206H367')+port(367,206,low+' · '+(m?'源极':'发射极'),'start')+ground(267,237)+ct(235,240,'0 V'));
+ return schema(m?'NMOS · 栅极隔着绝缘层控制电流':'NPN · 箭头所在的一脚是发射极',263,head+control+down,[
+  [m?'漏极':'集电极','从上方电源出发，先经过一只电阻，再到达输出节点。电流变大时电阻上的压降变大，输出电位降低。'],
+  [m?'栅极':'基极',m?'左侧的栅与沟道之间有一道间隙，表示绝缘。这里用栅极相对源极的电压控制漏极电流。':'左端控制输入。基极相对发射极的电压略微上升时，正向放大区的集电极电流就会增加。'],
+  [m?'源极':'发射极',m?'这幅三端简图中，源极接地，体端默认接源。换成悬在电阻上方的源极，计算时要减去它的电位。':'下端接地。箭头由基极附近指向外侧，识别为 NPN。发射极电流等于集电极电流加上基极电流。']])
+}
+register('start/bjt',pins(false));register('start/mos',pins(true));
+function incrementPic(){
+ let a=net(0,port(80,80,'输入')+wire('M80 80H154M154 80V99M154 174V199')+resistor(154,99,75,true)+ct(173,142,'rπ','start')+pt(154,80)+ct(105,108,'+')+ct(105,141,'vπ')+ct(105,179,'−'));
+ a+=net(1,wire('M309 80V105M309 173V199')+iSource(309,139,1,true)+ct(280,144,'gₘ vπ','end')+pt(309,80));
+ a+=net(2,wire('M309 80H425V101M425 174V199H154M425 80H444')+ground(309,199)+resistor(425,101,73,true)+ct(451,144,'Rᴄ','start')+port(444,80,'输出','start')+pt(425,80)+pt(309,199)+ct(309,235,'交流地'));
+ return schema('把静态电源的增量画成零',248,a,[
+  ['输入','发射极接地，基极的小信号电压就是控制电压。左边的电阻表示电压稍变时，基极电流跟着怎样变。'],
+  ['电流变化','菱形中带箭头的是受控电流源，箭头指向发射极。控制量是左侧基射电压的变化。'],
+  ['输出','集电极电阻原来接电源的一端，在增量图中接交流地。输出点流向下方的受控电流增加，电阻要反向补足它，输出电压就降低。']])
+}
+register('start/increment',incrementPic());
+function curveBoard(){
+ const X=x=>266+x*4.65,Y=y=>247-78*y;
+ let paths=stroke('M50 30V247H490','var(--muted)')+label(49,18,'电流 / mA',14,'start')+label(490,302,'基射电压变化 / mV',14,'end');
+ for(const y of [.5,1,1.5,2,2.5])paths+=stroke('M50 '+Y(y)+'H490','var(--line)',1)+label(41,Y(y)+5,String(y),14,'end');
+ for(const x of [-40,-20,0,20,40])paths+=stroke('M'+X(x)+' 31V247','var(--line)',1)+label(X(x),269,String(x),14);
+ paths+=stroke(pathFn(130,t=>X(t*86-44),t=>Y(.52*Math.exp((t*86-44)/26))),'var(--blue)',3)+stroke('M'+X(-25)+' '+Y(.02)+'L'+X(40)+' '+Y(1.32),'var(--orange)',2.35,'stroke-dasharray="7 5"');
+ paths+=dot(X(0),Y(.52),5,'var(--ink)')+label(X(0)+8,Y(.52)+22,'Q',15,'start')+label(430,80,'实际曲线',15,'end','var(--blue)')+label(393,199,'切线近似',15,'start','var(--orange)');
+ return `<figure class="path-curve"><svg viewBox="0 0 520 316" role="img" aria-label="指数电流曲线及在静态电流为 0.52 毫安处的切线，两条线仅在工作点附近接近。">${paths}</svg><figcaption>横轴零点表示没有额外信号。Q 点附近，橙色直线能代替弯曲的蓝线。离开 Q 远了，近似就不准了。</figcaption></figure>`
+}
+function wavePic(){
+ const loc=x=>55+x*200;
+ const wave=(a,b)=>pathFn(256,t=>loc(2*t),t=>124-a*Math.sin(4*pi*t-b));
+ const main=net(0,wire('M55 30V222M55 124H473')+ct(52,22,'V')+ct(33,50,'1')+ct(31,205,'−1')+ct(48,145,'0')+ct(267,146,'1')+ct(467,146,'2')+ct(470,175,'ms')+ct(246,235,'时间向右，向上过零点相隔 1 ms', 'middle',15));
+ return schema('同一个频率，两个不同的幅度和起点',255,main+
+ net(1,stroke(wave(78,0),'currentColor',2.6)+ct(130,27,'输入','start',15)+dot(255,124,4))+
+ net(2,stroke(wave(39,pi/2),'currentColor',2.6,'stroke-dasharray="7 4"')+ct(161,76,'输出','start',15)+dot(305,124,4)),[
+ ['横轴','每格横向时间相差 1 ms。两条波形都在 2 ms 内完成两个完整周期。'],['实线输入','从零开始向上，最高是 1 V，最低是 −1 V。找中间那个向上过零点，时刻为 1 ms。'],['虚线输出','峰值为 0.5 V，向上过零点在 1.25 ms，比输入晚了四分之一周期。实线与虚线交叉仅表示瞬时电压相等。']])
+}
+register('start/wave',wavePic());
+function allBjt(){
+ const lead=net(0,port(32,110,'B')+resistor(32,110,74)+ct(68,92,'rᵦ')+pt(106,110)+ct(106,91,'B′')+wire('M438 110H452')+resistor(452,110,70)+ct(486,93,'rᴄ')+port(522,110,'C','start')+resistor(177,228,70,true)+ct(197,268,'rₑₓ','start')+port(177,298,'E','start')+pt(177,228)+ct(154,249,'E′'));
+ const input=net(1,wire('M106 110H177V138M177 200V228H106V200M106 110V138')+cap(106,138,62,true)+resistor(177,138,62,true)+pt(177,110)+ct(87,174,'Cπ','end')+ct(160,174,'rπ','end')+ct(196,152,'+')+ct(207,174,'vπ')+ct(196,201,'−'));
+ const feedback=net(2,wire('M177 110H209M265 110H296M177 110V47H209M265 47H296V110')+cap(209,110,56)+resistor(209,47,56)+ct(237,88,'Cμ')+ct(237,29,'rμ')+pt(296,110)+ct(314,93,'C′'));
+ const gain=net(3,wire('M296 110V135M296 203V228H177M296 110H438M387 110V138M387 200V228H296')+iSource(296,169,1,true)+pt(296,228)+resistor(387,138,62,true)+pt(387,110)+ct(268,175,'gₘvπ','end')+ct(366,175,'rₒ','end'));
+ const substrate=net(4,wire('M438 110V138M438 200V228')+pt(438,110)+cap(438,138,62,true)+ground(438,228)+ct(459,175,'Ccs','start')+ct(438,265,'衬底'));
+ return schema('1.8 · 从引脚到衬底的完整混合 π 模型',322,lead+input+feedback+gain+substrate,[
+ ['引脚','基极 B、集电极 C、发射极 E 各通过电阻接到相应的内部节点。C′ 到右侧引线电阻之间是一整段导线。'],
+ ['基射之间','输入电阻与基射电容并联，控制量是内部基射电压。E′ 与外部 E 之间仍隔着引线电阻。'],
+ ['基集之间','反向电阻和基集电容具有同一对端点。上方折线是电阻，下方双竖线是电容。'],
+ ['集射之间','受控电流从 C′ 指向 E′，输出电阻与它并联。箭头画反时必须把源值也变号。'],
+ ['衬底','衬底在本题接交流地，集电区到衬底的结电容从 C′ 接到地。它与跨接的基集电容位置不同。']
+ ],560)
+}
+register('start/fullbjt',allBjt());
+function allMos(){
+ const gate=net(0,port(38,68,'G')+wire('M38 68H100V87M100 159V199H208M100 68H125M185 68H208')+pt(100,68)+cap(100,87,72,true)+ct(84,130,'Cgs','end',15)+cap(125,68,60)+ct(155,45,'Cgd'));
+ const current=net(1,wire('M208 68H324M208 68V100M208 168V199H324M208 199V226')+pt(208,68)+pt(208,199)+port(208,226,'S','start')+iSource(208,134,1,true)+ct(177,139,'gₘvgs','end'));
+ const bulk=net(2,wire('M324 68V100M324 168V199M324 68H418')+pt(324,68)+pt(324,199)+iSource(324,134,1,true)+ct(295,139,'gₘᵦvbs','end'));
+ const rout=net(3,wire('M418 68H528M418 68V100M418 168V199H324')+resistor(418,100,68,true)+pt(418,68)+ct(399,139,'rₒ','end')+port(528,68,'D','start'));
+ const cbody=net(4,wire('M45 68V279H88M160 279H480V204M480 68V132M324 199V207M324 263V299')+pt(45,68)+pt(480,68)+pt(324,279)+cap(88,279,72)+ct(124,257,'Cgb')+cap(324,207,56,true)+ct(345,241,'Csb','start')+cap(480,132,72,true)+ct(500,174,'Cdb','start')+port(324,299,'B','start'));
+ return schema('1.16 · 体端独立的四端 NMOS',325,gate+current+bulk+rout+cbody,[
+  ['栅极','栅源电容接到 S，栅漏电容接到 D。图上最左侧往下的长线仍是栅极节点。'],
+  ['栅控','源极为参照点。栅源电压变化乘以跨导，给出这部分向下的电流增量。'],
+  ['体控','仍从漏指向源，控制电压却是体端减源端。若题给的是源减体，写入增量方程时需要反号。'],
+  ['漏源','输出电阻与两个受控电流源并联。注意它接到 S，并未接到底部的 B。'],
+  ['体端电容','顺着最下面的 B 节点看，三条支路分别通向栅、源、漏。不要把源与体在图上直接短接。']
+ ],560)
+}
+register('start/fullmos',allMos());
+function layoutPic(){
+ const side=x=>`<rect x="${x}" y="67" width="83" height="150" rx="3" stroke="currentColor" fill="var(--card)" stroke-width="2"/>`+seq(4,i=>`<rect x="${x+33}" y="${79+34*i}" width="15" height="15" fill="currentColor" opacity=".5"/>`);
+ const m=net(0,side(97)+side(263)+ct(138,50,'源 S')+ct(304,50,'漏 D')+ct(138,239,'1 μm')+ct(304,239,'1 μm'))+
+ net(1,`<rect x="180" y="21" width="83" height="223" rx="3" stroke="currentColor" fill="var(--tint)" stroke-width="2"/>`+ct(221,123,'栅 G')+farrow(189,153,63,0)+ct(222,185,'L')+ct(222,268,'1 μm'))+
+ net(2,wire('M369 67H394M369 217H394')+farrow(382,140,0,-73)+farrow(382,140,0,77)+ct(411,138,'W','start')+ct(411,161,'10 μm','start'));
+ return schema('2.15 · 从上往下看，尺寸按标注读取，示意图不按比例',286,m,[
+  ['扩散区','两边各自宽 1 μm、长 10 μm。正方形标记金属接触的位置。每块面积均为 10 平方微米。'],
+  ['栅长 L','左右两侧之间隔着栅极覆盖的沟道。这里沿源漏连线量得的栅长是 1 μm。'],
+  ['栅宽 W','垂直于电流路径量宽度。与栅极相邻的长边不重复计入三条外露侧边，另外三条长度为 10、1、1 μm。']])
+}
+register('start/layout',layoutPic());
+function drainPic(){
+ const X=t=>65+t*27,Y=v=>126-53*v,line=(t,s)=>stroke('M'+X(t)+' 32V222', 'var(--border)',1.5,'stroke-dasharray="4 4"')+ct(X(t),243,s,'middle',15);
+ const back=wire('M65 26V222H490')+line(4.18,'4.18')+line(8.76,'8.76')+line(15.18,'15.2')+ct(62,244,'0')+ct(488,267,'t / ns','end')+ct(28,22,'V')+[1.5,0,-.6,-1.5].map(k=>stroke('M65 '+Y(k)+'H490','var(--line)',1.3)+ct(52,Y(k)+5,String(k),'end',14)).join('');
+ return schema('2.16 · 手算分段示意，实线是源极，虚线是漏极',276,back+
+ net(0,stroke('M65 46.5L177.86 157.8','currentColor',2.8)+stroke('M65 46.5H177.86','currentColor',2.8,'stroke-dasharray="8 5"')+ct(128,31,'漏极不动','middle',15)+ct(120,149,'源极下降','middle',15))+
+ net(1,stroke('M177.86 157.8Q180 162.7 188 162.7H301.52','currentColor',2.8)+stroke('M177.86 46.5L301.52 157.8','currentColor',2.8,'stroke-dasharray="8 5"')+ct(270,79,'漏极放电','middle',15)+ct(229,185,'源极平台','middle',15))+
+ net(2,stroke('M301.52 162.7Q319 166 331 168L475 205.5','currentColor',2.8)+stroke('M301.52 157.8Q318 164 331 166L475 205','currentColor',2.6,'stroke-dasharray="8 5"')+ct(397,143,'两端一起下降','middle',15)),
+ [['截止','电流只从源端抽走，源端先下降。漏端电容没有放电通路，电压保持初值。'],
+ ['饱和','达到阈值后形成沟道。源端很快建立过驱动，此后近似保持在 −0.69 V，漏端开始供电。'],
+ ['三极区','漏极越过 −0.6 V，源漏逐渐等势。这里只表达手算的趋势，拐角和曲线间距不代表逐点仿真数据。']])
+}
+register('start/decay',drainPic());
+function jfetPic(){
+ const bias=net(0,supply(92,36,'+24 V')+resistor(92,36,119,true)+resistor(92,155,118,true)+ct(74,92,'100 kΩ','end',15)+ct(74,218,'16 kΩ','end',15)+pt(92,155)+ground(92,273)+resistor(92,155,82)+ct(133,132,'10 MΩ','middle',15)+wire('M174 155H269')+ct(230,140,'G'));
+ const gate=net(1,wire('M269 124V186M269 132H302V110M269 178H302V197')+tri(269,155)+ct(317,158,'JFET','start',16)+ct(279,202,'S')+pt(302,197)+resistor(302,197,76,true)+ground(302,273)+ct(282,239,'2 kΩ','end',15)+wire('M302 197H391V206M391 264V273')+ground(391,273)+cap(391,206,58,true)+ct(412,241,'100 μF','start',15));
+ const drain=net(2,supply(302,36,'+24 V')+resistor(302,36,74,true)+ct(318,76,'4.7 kΩ','start',15)+pt(302,110)+ct(286,114,'D'));
+ const ac=net(3,port(155,60,'输入')+wire('M155 60H192M244 60H248V155M302 110H361M436 110H481V156M481 236V273')+cap(192,60,52)+pt(248,155)+ct(218,32,'0.1 μF','middle',15)+cap(361,110,75)+ct(396,92,'10 μF','middle',15)+ct(482,89,'输出')+pt(481,110)+resistor(481,156,80,true)+ct(460,197,'100 kΩ','end',15)+ground(481,273));
+ return schema('第三章例 2 · N 沟道结型场效应管共源级',303,bias+gate+drain+ac,[
+ ['栅极偏置','左侧上下电阻提供静态分压。栅结反偏，栅电流近似为零，因此串到 G 的 10 MΩ 上几乎没有直流压降。'],
+ ['自偏置','当电流增加，2 kΩ 上的压降增大，源极 S 上升，栅源电压变得更负。旁边的 100 μF 电容只在交流时起旁路作用。'],
+ ['漏极','从 24 V 经 4.7 kΩ 到漏极 D。用电源减电阻压降求 D 的电位，再减去源极电位才能求得漏源电压。'],
+ ['中频负载','信号从左上进入，输入电压取耦合后的栅极电压。右侧耦合电容让负载只参与交流计算。图中未画信号源内阻。']
+ ],530)
+}
+register('start/jfet',jfetPic());
+function biasPic(){
+ const bias=net(0,supply(153,34,'+12 V')+resistor(153,34,108,true)+pt(153,142)+resistor(153,142,108,true)+ground(153,250)+ct(132,94,'30 kΩ','end')+ct(132,208,'10 kΩ','end')+wire('M153 142H246')+ct(202,127,'B'));
+ const emitter=net(1,transistor(276,142,'n')+pt(318,190)+resistor(318,190,60,true)+ground(318,250)+ct(295,227,'2.4 kΩ','end')+ct(343,198,'E')+farrow(385,195,0,47)+ct(406,228,'Iᴇ'));
+ const collector=net(2,supply(318,34,'+12 V')+resistor(318,34,60,true)+pt(318,94)+wire('M318 94H398')+port(398,94,'C','start')+ct(296,71,'3 kΩ','end')+farrow(369,40,0,42)+ct(390,67,'Iᴄ'));
+ return schema('分压偏置 · 同一电源画在两个位置',276,bias+emitter+collector,[
+ ['先看分压','上方两个 12 V 标记指同一电源。左边的两个电阻在基极未接入时把电压分到 3 V。'],
+ ['再看发射极','基极电位减去基射压降就是 E 点电位。除以 E 到地之间的 2.4 kΩ，得到发射极电流。'],
+ ['最后看集电极','3 kΩ 上流过的是集电极电流。从 12 V 减去这只电阻的压降，得到集电极电位。']])
+}
+register('start/bias',biasPic());
+function loadlinePic(){
+ const x=v=>61+34*v,y=i=>235-55*i;
+ const ax=wire('M61 20V235H489')+ct(24,19,'mA','middle',15)+ct(506,258,'V','end',15)+[0,2,4,6,8,10,12].map(v=>ct(x(v),256,v+'','middle',14)).join('')+[1,2,3].map(i=>stroke('M61 '+y(i)+'H478','var(--line)',1)+ct(44,y(i)+5,i+'','middle',14)).join('');
+ const lin=(x1,y1,x2,y2,dash='')=>stroke(`M${x(x1)} ${y(y1)}L${x(x2)} ${y(y2)}`,'currentColor',2.55,dash);
+ return schema('A7 · 直流线与两条过不同静态点的交流线',282,ax+
+ net(0,lin(0,12/5.416,12,0)+ct(396,175,'直流','middle',15))+
+ net(1,lin(3.1,.9327+(6.949-3.1)/1.5,8.348,0)+dot(x(6.949),y(.9327),4.4)+ct(286,210,'Q')+ct(240,56,'原交流线','middle',15))+
+ net(2,lin(.2,3.412,5.318,0,'stroke-dasharray="8 5"')+dot(x(2.759),y(1.706),4.4)+ct(153,120,'Q*')+ct(134,42,'改进后','middle',15)),[
+ ['直流线','直流路径里没有交流负载。只改变分压偏置、不改集电极和发射极电阻时，工作点会沿同一条直流线移动。'],
+ ['原交流线','原工作点靠近截止侧，电流往下最多减少 0.933 mA。图中只画出交流线在坐标范围内的一段。'],
+ ['改进后','调整上偏置电阻后，Q* 更接近两端对称的位置。两条交流线斜率相同，都由 1.5 kΩ 决定。']])
+}
+register('start/loadline',loadlinePic());
+const traceRows=kind=>window.IC_COURSE.sweeps[kind==='sweep'?'highfreq':'nyquist'];
+function drawMeasured(kind){
+ const band=kind==='sweep',rows=traceRows(kind),index=band?120:163;
+ const X=v=>band?60+Math.log10(v)*53:82+(v+1.5)*35.8,Y=v=>band?33+(40-v)*2.25:161-v*18;
+ let lines='';
+ if(band){
+  for(const f of [-40,-20,0,20,40])lines+=stroke('M60 '+Y(f)+'H484','var(--line)',1)+ct(47,Y(f)+4,f+'','end',14);
+  const labels=['1','10','100','1k','10k','100k','1M','10M','100M'];
+  labels.forEach((t,i)=>{const x=X(10**i);lines+=ct(x,263,t,'middle',13)+stroke('M'+x+' 33V243','var(--border)',.7)});
+  lines+=ct(60,20,'幅度 / dB','start',14)+ct(493,286,'频率 / Hz','end',14);
+  lines+=stroke(`M60 ${Y(28.52)}H484`,'var(--green)',1.7,'stroke-dasharray="6 4"')+ct(269,47,'31.53 dB','middle',14);
+  for(const [freq,txt,anchor] of [[86.424,'86.4 Hz','end'],[1.50747e6,'1.507 MHz','start']]){
+   const x=X(freq);
+   lines+=stroke(`M${x} ${Y(28.52)}V243`,'var(--orange)',1.4,'stroke-dasharray="5 3"')+label(x+(anchor==='end'?-9:9),190,txt,14,anchor,'var(--orange)')+dot(x,Y(28.52),4,'var(--orange)')
+  }
+ }else{
+  lines+=stroke(`M56 161H497M${X(0)} 18V284`,'var(--muted)',1.35);
+  for(const x of [0,2,4,6,8,10])lines+=ct(X(x)+(x===10?12:5),183,x+'','middle',13);
+  for(const y of [-6,-4,-2,2,4,6])lines+=ct(X(0)-15,Y(y)+3,y+'','end',13)+stroke('M'+X(0)+' '+Y(y)+'H481','var(--line)',.8);
+  lines+=ct(443,141,'实部','end',14)+ct(X(0)-9,23,'虚部','end',14)+dot(X(-1),161,4.4,'var(--orange)')+label(X(-1)-8,144,'−1',15,'end','var(--orange)');
+  lines+=stroke(rows.map((r,i)=>(i?'L':'M')+X(r[1])+' '+Y(-r[2])).join(' '),'var(--muted)',1.7,'stroke-dasharray="5 3"')+ct(285,89,'负频率','middle',14)+ct(285,247,'正频率','middle',14)
+ }
+ const path=rows.map((r,i)=>(i?'L':'M')+X(band?r[0]:r[1])+' '+Y(band?20*Math.log10(r[1]):r[2])).join(' ');
+ const pos=rows.map(r=>[round(X(band?r[0]:r[1])),round(Y(band?20*Math.log10(r[1]):r[2]))]);
+ const title=band?'A7 · 幅频曲线与两个截止点':'9.1 · 频率增加时沿蓝色轨迹移动';
+ return `<div class="measured" data-plot="${kind}"><h3>${I('Activity',16)}${title}</h3><svg viewBox="0 0 520 300" role="img" aria-label="${title}">${lines}${stroke(path,'var(--blue)',2.7)}<circle class="mp-dot" cx="${pos[index][0]}" cy="${pos[index][1]}" r="6" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/></svg>
+ <label>移动读数点<input type="range" min="0" max="${rows.length-1}" value="${index}" data-xy="${JSON.stringify(pos)}" aria-label="在仿真数据中选择频率"></label>
+ <output aria-live="polite">${measuredText(kind,rows[index])}</output><p class="smallnote">数据来自本讲所附网表的 ngspice 扫频。${band?'水平虚线表示相对中频下降约 3 dB。':'灰色虚线按共轭对称补出负频率。橙点是临界点，精确交点见下方验算。'}</p>${band?'':nyquistDetail()}</div>`
+}
+function measuredText(kind,[f,v,s]){
+ const hz=f>=1e6?(f/1e6).toPrecision(4)+' MHz':f>=1000?(f/1000).toPrecision(4)+' kHz':f.toPrecision(4)+' Hz';
+ return hz+'　'+(kind==='sweep'? (20*Math.log10(v)).toFixed(2)+' dB　相位 '+s.toFixed(1)+'°':'实部 '+v.toFixed(4)+'　虚部 '+s.toFixed(4));
+}
+function moveMeasured(el){
+ const pane=el.closest('.measured'),k=pane.dataset.plot,r=traceRows(k)[+el.value],xy=JSON.parse(el.dataset.xy)[+el.value],mark=$('.mp-dot',pane);
+ mark.setAttribute('cx',xy[0]);mark.setAttribute('cy',xy[1]);$('output',pane).textContent=measuredText(k,r)
+}
+function connectionDrawing(side,r){
+ const top=side==='plus',minus=side==='minus',set=top||minus;
+ const ya=top?172:98,yb=top?98:172;
+ const op=wire('M181 43L343 135 181 227Z')+ct(201,104,'+', 'middle',22)+ct(201,176,'−','middle',22)+ct(243,141,'A = 100')+wire('M343 135H460')+port(460,135,'输出','start')+pt(403,135)+wire('M403 135V179M403 237V264')+resistor(403,179,58,true)+ground(403,264)+ct(424,216,'10 kΩ','start',16)+ct(408,295,'负载','middle',15);
+ const pins=wire('M155 98H181M155 172H181')+ring(155,98,4)+ring(155,172,4);
+ const v=top?289:62;
+ const inp=set?wire(`M63 ${ya}H151`)+port(63,ya,'信号','end')+ct(76,ya-17,'0.1 V','middle',15):ct(75,125,'信号接哪端？','middle',15);
+ const back=(set?wire(`M115 270V${yb}H151`):wire('M115 270V204')+ring(115,204,4))+pt(115,270)+resistor(115,270,51,true)+ground(115,321)+ct(95,301,'10 kΩ','end',15)+wire('M115 270H175M268 270H371V135')+pt(371,135)+resistor(175,270,93)+ct(223,296,r?r+' kΩ':'选 Rf')+ct(96,257,'F')+ct(312,255,'反馈支路','middle',14);
+ return `<svg viewBox="0 0 540 345" role="img" aria-label="运放两个输入端可选。输出通过反馈电阻接到 F，F 通过十千欧电阻接地。">${op+pins}<g style="color:var(--blue)">${inp}</g><g style="color:var(--green)">${back}</g></svg>`
+}
+function connectBoard(){
+ const row=(s,acts)=>`<div class="connect-row"><b>${s}</b><div class="actions">${acts.map(([a,t])=>B('connectPick',t,'chip',a,'aria-pressed="false"')).join('')}</div></div>`;
+ return `<div class="connect-board"><div class="spread"><b>${I('Cable',18)}把电路接成负反馈</b>${B('connectPick',I('RotateCcw',15)+'重接','inline tiny-first','reset')}</div>
+ ${P('蓝色是外部信号，绿色是从输出回来的分压信号。希望理想闭环增益为同相 10 倍。选定 F 的接法，输入自动接到另一个端子。')}<div class="connect-draw">${connectionDrawing('',0)}</div>
+ ${row('F 接到哪里',[['plus','加号端'],['minus','减号端']])+row('反馈电阻 Rf',[['10','10 kΩ'],['90','90 kΩ'],['100','100 kΩ']])}
+ <div class="connect-msg" role="status">${P('先想象输出突然升高。你希望这次变化让输入差变大还是变小？')}</div></div>`
+}
+function connectPick(button,v){
+ const p=button.closest('.connect-board');
+ if(v==='reset'){delete p.dataset.side;delete p.dataset.r}
+ else if(v==='plus'||v==='minus')p.dataset.side=v;
+ else p.dataset.r=v;
+ const side=p.dataset.side||'',r=Number(p.dataset.r)||0,txt=$('.connect-msg',p),mult=1+r/10;
+ $$('.chip',p).forEach(el=>{const on=[side,String(r)].includes(el.dataset.v);el.setAttribute('aria-pressed',String(on));el.classList.toggle('selected',on)});
+ $('.connect-draw',p).innerHTML=connectionDrawing(side,r);
+ const good=side==='minus'&&r===90;txt.classList.toggle('yes',good);
+ let msg=!side?'把取样点 F 接回某个输入端，检查它会抵消还是加重输出的变化。':side==='plus'?'输出一升高，F 也升高。它回到加号端，会让输出继续升高。这是正反馈，不能用虚短来求线性闭环增益。':!r?'极性正确。输出升高会抬高减号端。要让输出是输入的十倍，想想 F 应该取回多大比例。':(good?'接对了。':'极性正确，分压比例还要调整。')+`理想增益为 1 + ${r}/10 = ${mult} 倍。${good?'开环增益只有 100 时，实际输出约 '+(10/(1+100/mult)).toFixed(3)+' V，低于理想值 1 V。':'需要返回十分之一。下方 10 kΩ 占整条串联支路的几分之几？'}`;
+ txt.innerHTML=P(msg)
+}
+function nyquistDetail(){
+ const X=r=>38+(r+1.23)*920,Y=i=>135-415*i;
+ const path=pos=>pathFn(160,t=>{
+  let x=3.33+.85*t,u=8-7*x*x,v=14*x-x*x*x;
+  return X(80*u/(u*u+v*v))
+ },t=>{
+  let x=3.33+.85*t,u=8-7*x*x,v=14*x-x*x*x;
+  return Y(pos*(-80*v)/(u*u+v*v))
+ });
+ const cy=X(-1),cx=X(-8/9);
+ const card=stroke('M20 135H500','var(--muted)',1.3)+stroke(path(-1),'var(--muted)',1.8,'stroke-dasharray="6 4"')+stroke(path(1),'var(--blue)',2.8)+dot(cy,135,5,'var(--orange)')+dot(cx,135,5,'var(--blue)')+
+ label(cy-10,162,'−1',16,'end','var(--orange)')+label(cx+5,163,'−8/9',16,'start','var(--blue)')+
+ stroke(`M${cy} 119V67H${cx}V99`,'var(--muted)',1.3,'stroke-dasharray="4 4"')+
+ ct((cy+cx)/2,54,'相距 1/9','middle',15)+ct(25,29,'临界点附近','start',16)+ct(496,125,'实轴','end',14);
+ return `<div class="nyq-zoom"><svg viewBox="0 0 520 235" role="img" aria-label="局部放大示意图，曲线在负九分之八处穿过实轴，在临界点负一的右侧。">${card}</svg><p class="smallnote">局部放大图用解析式绘制。蓝点是正频率轨迹穿过实轴的位置，橙点是临界点。为方便比较，横轴和纵轴采用不同刻度。</p></div>`
+}
+
+// 中频识图，全部复用正文的结点和支路。
+const stageParts=[
+ ['302/u0','共射','固定在交流地的是发射极。基极升高，集电极电流增大，输出下降。'],
+ ['303/u0','共基','基极由固定偏置维持不动。输入在发射极，输出从集电极取，输入升高使基射电压降低，输出升高。'],
+ ['304/u0','共集','集电极连到电源，增量为零。电压从基极送入，发射极跟着升高。'],
+ ['302/u2','共源','源极接到地，输入在栅极。栅源电压变大使漏极电流增大，输出下降。'],
+ ['708/u3','共栅','栅极是交流固定端。输入在源极。源极抬高使栅源电压变小，漏极升高。'],
+ ['304/u2','共漏','漏极连到恒定电源，栅极控制，源极跟随。']
+];
+function guessBoard(){
+ const order=[2,3,1,5,0,4];
+ return `<section class="guess-stage" data-order="${order.join(',')}" data-cursor="0">${guessRound(order,0)}</section>`
+}
+function guessRound(order,index){
+ const k=order[index],[id,name,how]=stageParts[k],pic=CIRCUIT[id];
+ const tabs=stageParts.map(([,n],i)=>B('guessStage',n,'chip',i,'aria-pressed="false"')).join('');
+ return `<div class="spread"><b>${I('CircuitBoard',17)}认图 · ${index+1} / 6</b>${B('guessStage',I('Shuffle',14)+'换一组','inline tiny-first','mix')}</div>
+ <svg viewBox="0 0 ${pic.w} ${pic.h}" role="img" aria-label="${k<3?'NPN 管':'NMOS 管'}，${['基极输入，集电极输出','发射极输入，集电极输出','基极输入，发射极输出','栅极输入，漏极输出','源极输入，漏极输出','栅极输入，源极输出'][k]}。">${pic.markup.replaceAll('data-net','data-stage')}</svg>
+ <div class="guess-choices">${tabs}</div><div class="guess-msg" aria-live="polite">${P('找到输入和输出后，选出这张图对应的组态。')}</div><div class="first-print">${P(name+'。'+how)}</div>`
+}
+function guessPick(btn,v){
+ const wrap=btn.closest('.guess-stage'),old=wrap.dataset.order.split(',').map(Number),index=+wrap.dataset.cursor;
+ if(v==='mix'||v==='next'){
+  const order=v==='mix'?shuffle(old):old,slot=v==='mix'?0:(index+1)%6;
+  if(v==='mix'&&order[0]===old[index])[order[0],order[1]]=[order[1],order[0]];
+  wrap.dataset.order=order.join(',');wrap.dataset.cursor=String(slot);wrap.innerHTML=guessRound(order,slot);
+  $('.guess-choices button',wrap).focus({preventScroll:true});
+  const top=wrap.getBoundingClientRect().top;if(top<60||top>innerHeight*.65)wrap.scrollIntoView({block:'start'});return
+ }
+ const k=old[index],hit=+v===k,msg=$('.guess-msg',wrap);
+ if(!Number.isInteger(+v)||!stageParts[+v])return;
+ $$('.guess-choices button',wrap).forEach((x,i)=>{x.setAttribute('aria-pressed',String(i===+v));x.classList.toggle('selected',i===+v)});
+ msg.classList.toggle('yes',hit);
+ const hint=(k<3)!==(+v<3)?(k<3?'先看箭头。这里画的是双极型管，应在共射、共基、共集中选择。':'栅和沟道隔开画，这里用场效应管。请在共源、共栅、共漏中选择。'):['输出取自集电极，发射极接了哪里？','基极偏置固定。沿输入线走，它从哪里进？','上端直接连到电源。哪个端子接在输出线上？','栅极接收信号，漏极取出信号，哪一个端子没有变？','左边栅极连接恒定偏置，输入画在下端。','漏极直接连电源。输出为何画在源极？'][k];
+ msg.innerHTML=hit?P('对，是'+stageParts[k][1]+'。'+stageParts[k][2])+B('guessStage',index<5?'下一张 '+I('ArrowRight',15):'六张已完成 · 换个顺序再来','btn small',index<5?'next':'mix'):P(hint)
+}
+function symmetryBoard(){
+ const tab=(k,s)=>B('switchSym',s,'chip'+(k==='dm'?' selected':''),k,'aria-pressed="'+(k==='dm')+'"');
+ return `<section class="symmetry"><div class="spread"><b>${I('ArrowRightLeft',17)}跨接电阻</b><div class="actions">${tab('dm','差模')+tab('cm','共模')}</div></div><div data-sym aria-live="polite">${symPlot(true)}</div></section>`
+}
+function symPlot(dm){
+ const c='var(--blue)',g='var(--green)',m='var(--muted)',a=dm?'−1 mV':'+1 mV';
+ const line=ct(31,28,'原电路中跨在两侧的电阻','start',16)+wire('M72 90H146M239 90H281M374 90H448')+pt(72,90)+pt(448,90)+resistor(146,90,93)+resistor(281,90,93)+ct(193,121,'4 kΩ')+ct(327,121,'4 kΩ')+pt(260,90)+label(260,73,dm?'0 mV':'+1 mV',17,'middle',g)+label(72,73,'+1 mV',17,'middle',c)+label(448,73,a,17,'middle',c)+ct(72,119,'左端','middle',15)+ct(448,119,'右端','middle',15);
+ const eq=stroke('M30 145H490','var(--line)',1.6)+ct(31,174,'只画左半边','start',16)+label(72,216,'+1 mV',17,'middle',c)+pt(72,234)+(dm?wire('M72 234H162M268 234H336V249')+resistor(162,234,106)+ground(336,249)+ct(215,264,'4 kΩ')+ct(397,241,'交流虚地')+`<g style="color:${c}">${farrow(132,202,65,0)+ct(211,208,'0.25 μA','start',16)}</g>`:wire('M72 234H167M260 234H418')+ring(170,234)+ring(256,234)+ct(213,213,'0 μA')+label(362,216,'+1 mV',17,'middle',c)+ct(260,266,'没有增量电流，等效开路','middle',16));
+ const description=dm?'两端相差 2 mV，电流为 2 mV 除以 8 kΩ，正好是 0.25 μA。左半边只剩 1 mV，接 4 kΩ 到交流虚地，电流一样大。':'两端都上升 1 mV，差为 0。中点也上升 1 mV，不能把它接地。跨接电阻的增量电流为 0，画这一种半电路时可以断开。';
+ return `<svg viewBox="0 0 520 287" role="img" aria-label="${description}">${line+eq}</svg>${P(description)}`
+}
+function symPick(btn,v){
+ const board=btn.closest('.symmetry');$$('button',board).forEach(el=>{const on=el===btn;el.setAttribute('aria-pressed',String(on));el.classList.toggle('selected',on)});
+ $('[data-sym]',board).innerHTML=symPlot(v==='dm')
+}
+
+
+// primer
+const JOURNEY=window.IC_COURSE.primer||[],CIRFILES=window.IC_COURSE.netlists||{};
+const firstIds=a=>a.blocks.filter(b=>b.kind==='test').map((_,i)=>a.id+'-'+i);
+const FIRST=Object.fromEntries([...LS.map(l=>[l.id,l.first?.test]),...JOURNEY.flatMap(a=>a.blocks.filter(b=>b.kind==='test').map((b,i)=>[a.id+'-'+i,b.test]))]);
+const firstState=k=>S.first?.[k]||{};
+const cleanFirst=k=>firstState(k).status==='pass',firstPass=ids=>ids.filter(cleanFirst).length;
+const pathItem=k=>JOURNEY.find(x=>x.id===k);
+const phaseA=()=>JOURNEY.filter(a=>!a.ch&&a.id!=='spice');
+const guideForLesson=l=>pathItem(({'001':'chip','002':'signal','003':'divide','004':'sine',104:'devices',301:'stages',302:'stages',305:'jfet',604:'noise',605:'noise',702:'sine'})[l.id])||JOURNEY.find(a=>a.lessons.includes(l.id)&&a.ch===l.ch)||JOURNEY.find(a=>a.ch===l.ch);
+const firstNumber=s=>String(s).normalize('NFKC').trim().replace(/[−–—﹣]/g,'-').replace(/。/g,'.');
+const firstOK=(n,answer)=>Number.isFinite(n)&&Math.abs(n-answer)<=Math.max(1e-7,Math.abs(answer)*.005);
+function firstReport(k){
+ const d=firstState(k),t=FIRST[k],answered=d.status==='pass'||d.status==='helped';
+ if(!t||!d.status)return '';
+ if(d.status==='wrong'){
+  const value=Number(d.val),sign=t.a!==0&&firstOK(-value,t.a),mille=t.a!==0&&[1e-6,.001,1000,1e6].some(scale=>firstOK(value*scale,t.a)),hint=sign?'大小算对了，请重新看变化方向和正负号。':mille?'先看单位。你的数值与答案刚好相差一千倍或一百万倍。':'再试一次。';
+  return `<div class="path-feedback try">${I('Lightbulb',17)}<div><b>${hint}</b>${P(t.hint)}</div></div>`
+ }
+ if(d.status==='hint')return `<div class="path-feedback try">${I('Lightbulb',17)}<div><b>先想这一步</b>${P(t.hint)}</div></div>`;
+ const label=d.status==='pass'?'这一步算对了':answered?'这次重算正确':'跟着算一遍';
+ return `<div class="path-feedback ${answered?'good':''}">${I(answered?'CircleCheck':'PencilLine',17)}<div><b>${label}</b>${P(t.explain)}${d.status!=='pass'?'<small>稍后再来，试试不借助提示算一遍。</small>':''}</div></div>`
+}
+function firstCheck(k,label='自己算一步'){
+ const t=FIRST[k];if(!t)return '';
+ const d=firstState(k);
+ return `<section class="first-check" data-first="${k}">
+ <div class="spread"><h3>${I('Calculator',17)}${label}</h3>${B('firstClear',I('RotateCcw',14)+'重做','inline tiny-first',k)}</div>
+ <div id="fq-${k}">${P(t.q)}</div>
+ <form class="first-form" data-answer="${k}" novalidate><label class="first-entry"><input type="text" maxlength="34" autocomplete="off" autocapitalize="off" inputmode="text" value="${esc(d.val||'')}" aria-labelledby="fq-${k}" placeholder="填数字" aria-describedby="fu-${k}"><span id="fu-${k}">${esc(t.unit)}</span></label><button type="submit" class="btn primary small">核对</button>
+ <div class="check-more">${B('firstHint','给个提示','textlink',k)}${B('firstSolution','看解法','textlink',k)}</div></form>
+ <div class="first-reply" aria-live="polite">${firstReport(k)}</div>
+ <div class="first-print">${P(t.explain)}</div></section>`
+}
+function submitFirst(form,cmd='check'){
+ const k=form.dataset.answer;if(!own(FIRST,k)||!FIRST[k])return;
+ const el=$('input',form),t=FIRST[k],d=firstState(k),reply=$('.first-reply',form.parentElement),val=firstNumber(el.value);
+ if(cmd==='firstClear'){
+  delete S.first[k];el.value='';el.focus()
+ }else if(cmd==='firstSolution'||cmd==='firstHint'){
+  if(d.status!=='pass'&&d.status!=='helped'){
+   S.first[k]={status:cmd==='firstHint'?'hint':'solution',val:val.slice(0,34)};
+  }
+ }else{
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(val)||!Number.isFinite(Number(val))){
+   reply.innerHTML=`<p class="invalid-num">只需填数字，可带负号或小数点。请按右侧的单位填写。</p>`;
+   el.focus();return
+  }
+  const success=firstOK(Number(val),t.a);
+  S.first[k]={status:success?(d.status&&d.status!=='pass'?'helped':'pass'):'wrong',val};
+  if(!success)el.select()
+ }
+ save();reply.innerHTML=firstReport(k);fitMath(reply);firstProgress();
+}
+function firstProgress(){
+ $$('[data-first-meter]').forEach(el=>{
+  const ids=el.dataset.firstMeter.split(' '),n=firstPass(ids),total=ids.length;
+  el.innerHTML=`<div class="spread caption"><b>独立算对</b><span>${n} / ${total}</span></div>${bar(n,total)}`;
+ });
+ $$('[data-first-flag]').forEach(el=>{el.textContent=firstTag(el.dataset.firstFlag)});
+}
+function firstTag(k){
+ const status=firstState(k).status;
+ return ({pass:'独立算对',helped:'提示后算对',wrong:'待重算',hint:'已看提示',solution:'已看解法'})[status]||'待练习'
+}
+const firstMeter=keys=>`<div data-first-meter="${keys.join(' ')}"></div>`;
+function firstLesson(l){
+ const a=guideForLesson(l);
+ if(!l.first)return '';
+ return `<div class="first-lesson"><div class="spread"><h2>${I('Lightbulb',19)}先从直觉开始</h2>${A('start','零基础入门 '+I('ArrowRight',14),'textlink')}</div>
+ ${P(l.first.intro)}${P(l.first.how)}
+ ${a?A('start/'+a.id,I('Route',16)+'<span>跟着算一遍 · '+esc(a.title)+'</span>'+I('ChevronRight',16),'first-route'):''}
+ ${firstCheck(l.id,'动笔试一下')}</div>`
+}
+function firstAction(a,v,b){
+ if(['firstSolution','firstClear','firstHint'].includes(a)){submitFirst($('.first-form',b.closest('.first-check')),a);return true}
+ if(a==='netDownload'&&own(CIRFILES,v)){download(CIRFILES[v],'ic-'+v+'.cir','text/plain');return true}
+ if(a==='firstResetDivider'){const wrap=b.closest('.divider-board');$('input[type=range]',wrap).value='10';$('input[type=checkbox]',wrap).checked=false;dividerUpdate(wrap);return true}
+ if(a==='guessStage'){guessPick(b,v);return true}
+ if(a==='switchSym'){symPick(b,v);return true}
+ if(a==='connectPick'){connectPick(b,v);return true}
+ return false
+}
+const pathLabel=a=>a.id==='spice'?'实验准备':a.ch?chap(a.ch):'读图基础 '+(phaseA().indexOf(a)+1)+' / '+phaseA().length;
+const firstIcon=a=>a.id==='spice'?'Activity':a.ch?'PencilLine':'CircuitBoard';
+function primerRow(a,num){
+ const ids=firstIds(a),n=firstPass(ids);
+ return A('start/'+a.id,`<span class="fp-number">${n===ids.length?I('Check',18):num}</span><span class="fp-info"><b>${esc(a.title)}</b><small>${esc(a.summary)}</small></span><span class="fp-score">${n}/${ids.length} ${I('ChevronRight',15)}</span>`,'fp-row ch'+a.ch)
+}
+const introductionLink=(n,style='first-route')=>{
+ const a=JOURNEY.find(a=>a.ch===+n);
+ if(!a)return '';
+ return A('start/'+a.id,I('Route',17)+'<span>新手带练 · '+esc(a.title)+'</span>'+I('ChevronRight',15),style)
+};
+function primerHome(){
+ const base=phaseA(),practice=JOURNEY.filter(a=>a.ch),net=pathItem('spice'),idx=JOURNEY.find(a=>firstPass(firstIds(a))!==firstIds(a).length)||JOURNEY[0],taken=JOURNEY.flatMap(firstIds).some(i=>firstState(i).status);
+ const routeButtons=`<div class="actions">${A('start/'+idx.id,I('BookOpenText',17)+(taken?'继续带练':'从第一个电路开始'),'btn primary')+A('scope',I('ClipboardCheck',16)+'检查考点','btn small')}</div>`;
+ return `<div class="fp-main"><header class="card fp-hero"><div><div class="eyetag">${I('CircuitBoard',17)}零基础入门</div><h1>从一根导线读懂电路</h1>
+ <p>还不认识电路符号也没关系。先认电源和地，沿着电流走一圈。弄懂电压为什么会变，再去读放大器和反馈。</p>${routeButtons}</div>${introSvg()}</header>
+ <div class="twocol"><div>
+ ${section('先学会读图','','每次只学一个动作，算完小题再往下走。')}
+ <div class="card grouped">${base.map((a,i)=>primerRow(a,Z(i+1))).join('')}</div>
+ ${section('每章跟做一遍','','先用带练看懂一张图，再进本章逐节读原理、做例题。每章学完，合上讲解做换题自检。')}
+ <div class="card grouped">${practice.map(a=>primerRow(a,({stages:'3A',jfet:'3B',pair:'3C',opamp:'6A',noise:'6B'})[a.id]||Z(a.ch))).join('')}</div>
+ ${net?section('第一次做仿真')+'<div class="card grouped">'+primerRow(net,I('Activity',16))+'</div>':''}
+ <div class="fp-switch"><div class="spread"><b>${I('ClipboardCheck',17)}换个条件还能做对吗？</b><small>独立答对 ${transPassed()} / ${TRAN.length}</small></div><p class="smallnote">每章两道新题。算出三个相关的量，再判断换个条件会发生什么。看过提示后重算的成绩单独记录。</p>${A('check','做一次换题自检 '+I('ArrowRight',16),'btn small')}</div>
+ ${section('各节起步题',A('scope','考点与例题 '+I('ArrowRight',15),'textlink'),'选择一节，直接从最简单的一步开始。')}
+ <div class="card first-list">${CH.map(c=>details(chap(c.id)+' · '+c.name+'　'+firstPass(by(c.id).map(l=>l.id))+'/'+by(c.id).length,by(c.id).map(l=>A('lesson/'+l.id+'/begin',`<span>${sec(l)}　${l.title}</span><small>${firstTag(l.id)}</small>`,'fp-smallrow')).join(''))).join('')}</div>
+ </div><aside class="rightcol"><section class="card rail"><h3>${I('PencilLine')}我的起步练习</h3><h4>读图与带练</h4>${firstMeter(JOURNEY.flatMap(firstIds))}<h4>各节起步题</h4>${firstMeter(LS.map(l=>l.id))}<p>没看提示、第一次就答对才计入“独立算对”。看过解法的题，可以隔天点“重做”再试。读完一节和独立解题分别记录。</p></section>
+ <section class="card rail"><h3>${I('Compass')}学到什么程度</h3><p>拿一张没讲过的电路图，自己标电流方向、列方程、检查工作区，再换个负载重算。能讲出结果为什么变化，才算过了这一关。</p>
+ ${A('check','换题自检','textlink')+A('exam','作业与课堂题','textlink')+A('papers','限时练习','textlink')+A('experiments','实验要求','textlink')}</section>
+ <section class="card rail"><h3>${I('Info')}课程范围</h3><p>学习路线按教学计划、九章课件、58 道书后题及 20 组课堂题整理。起步题、带练和变式用于学习自查，实际考试范围以老师通知为准。</p>${A('scope/plan','按教学计划核对范围','transjump')+pdf(0,6,'教学计划 · 成绩组成')+A('library/fix','题面疑点与核对','textlink')}</section>
+ </aside></div></div>`
+}
+const deckNames={divider:'给分压器接上负载',rc:'同一 RC 电路的扫频与阶跃',darlington:'3.10 · 两管达林顿跟随器',jfet:'结型场效应管的偏置和增益',feedback:'有限增益的负反馈放大器',ce:'分压偏置共射放大器',highfreq:'A7 · 完整小信号扫频',voltageloop:'A8 · 保留反馈电阻的中频模型',nyquist:'9.1 · 三个隔离的 RC 极点'};
+function deckBlock(b,onSpice){
+ const k=b.deck;
+ return `<section class="primer-deck"><div class="spread"><h3>${I('Activity',17)}${deckNames[k]}</h3>${B('netDownload',I('Download',15)+'下载 .cir','btn small',k)}</div>
+ ${body(b.explain)}${details('查看可运行网表',`<pre tabindex="0">${esc(CIRFILES[k])}</pre>`)}
+ <p class="smallnote">此文件可交给 ngspice 运行。网页展示的是已核对的参考结果。${onSpice?'':A('start/spice','从头学仿真','textlink')}</p></section>`
+}
+function primerPage(id){
+ if(!id)return primerHome();
+ const a=pathItem(id);if(!a)return '';
+ const ix=JOURNEY.indexOf(a),prev=JOURNEY[ix-1],next=JOURNEY[ix+1],items=firstIds(a),exs=a.exercises.map(ex),isSpice=a.id==='spice';
+ let i=0,j=0;
+ const intro=heads(a.title,a.summary,ib('copy','Link','复制链接','start/'+a.id)+ib('print','Printer','打印本页'),A('start',I('ArrowLeft',15)+' 零基础入门')+'　/　'+pathLabel(a));
+ const nav=`<div class="fp-jump">${a.blocks.filter(b=>b.kind==='step').map((b,i)=>B('jump',`<i>${i+1}</i><span>${esc(b.t)}</span>`,'railitem','walk'+(i+1))).join('')}</div>`;
+ const blocks=a.blocks.map(b=>{
+  if(b.kind==='step')return `<section class="fp-step" id="walk${++i}"><h2><i>${Z(i)}</i>${esc(b.t)}</h2>${body(b.text)}</section>`;
+  if(b.kind==='fig'){
+   if(b.fig==='divider')return dividerBoard();
+   if(b.fig==='identify')return guessBoard();
+   if(b.fig==='symmetry')return symmetryBoard();
+   if(b.fig==='connect')return connectBoard();
+   if(b.fig==='sweep'||b.fig==='nyquist')return drawMeasured(b.fig);
+   if(b.fig==='curve')return curveBoard();
+   if(b.fig==='spiceIndex')return spiceIndex();
+   if(b.fig.startsWith('question/')){
+    const e=ex(b.fig.slice(9)), [from,to,left,width]=e.figures[0][0];
+    return '<div class="guided"><h3>'+I('CircuitBoard',16)+esc(e.id)+' · '+esc(e.title)+'</h3><div class="guided-figure" style="max-width:'+clamp(Math.round(width*2.1),335,640)+'px">'+preview(e.doc,e.parts[0][0],from,to,e.id+' · 题图',left,width)+'</div><p class="smallnote">点图可放大。题设和计算步骤见本讲正文。</p></div>'
+   }
+   return diagramFor(ls(b.fig.split('/')[0])||{id:b.fig.split('/')[0]},b.fig.split('/')[1]);
+  }
+  if(b.kind==='test')return firstCheck(items[j++],'自己算 · '+j);
+  if(b.kind==='draw')return `<section class="think-draw"><h3>${I('PencilLine',17)}先在纸上做</h3>${P(b.q)}${details('画完再核对思路',steps(b.solution))}</section>`;
+  if(b.kind==='caution')return call(M(b.text),'caution');
+  if(b.kind==='spice')return deckBlock(b,isSpice);
+  return '';
+ }).join('');
+ const side=`<aside class="rightcol"><div class="card rail fp-side"><h3>${I('ListOrdered')}这一次学什么</h3>${nav}${firstMeter(items)}<p class="smallnote">按输入框右侧单位填数字，允许 0.5% 的取整误差。先自己列式，再打开提示。</p>
+ ${a.ch?A('chapter/'+a.ch,chap(a.ch)+' · '+CH[a.ch].name,'textlink'):A('chapter/0','预备知识','textlink')}
+ ${A('library/term'+(a.ch?'/'+a.ch:''),'符号速查','textlink')+A('start','全部带练','textlink')}</div></aside>`;
+ const forward=next?A('start/'+next.id,'下一讲 · '+esc(next.title)+I('ArrowRight',15),'btn primary small'):A('start','回到入门路线','btn primary small');
+ const mainChapter=a.ch||(a.id==='chip'?1:0);
+ const chapterStart=mainChapter?A('chapter/'+mainChapter,chap(mainChapter)+' · 全部 '+by(mainChapter).length+' 节正文'+I('ArrowRight',15),'btn small'):'';
+ const end=`<section class="card reader fp-end"><div class="fp-route-nav"><b>${isSpice?'已到最后一讲':mainChapter?'接着读正文':'顺着入门路线学'}</b>${mainChapter?P('带练围绕代表题展开。本章其余知识点、推导和配套例题在逐节正文里。'):''}<div class="actions">${chapterStart+forward}</div></div><h2>${isSpice?'回到课程实验':a.ch?'自检与配套题':'相关小节与拓展练习'}</h2>
+ ${a.ch?transPanel(a.ch)+P('先盖住例解，独立画图。做完后对照模型、关键方程和最终数值三项。再试下面的相关练习。'):''}
+ <div class="trail">${a.lessons.map(i=>lt(i)).join('')}${isSpice?A('experiments','四个实验的步骤与报告','ref'):''}</div>
+ ${exs.length?'<div class="card grouped">'+exs.map(exRow).join('')+'</div>':''}
+ <div class="actions">${isSpice?'':A('start','全部带练','btn small')}${prev?A('start/'+prev.id,'上一讲','btn small'):''}</div></section>`;
+ return `<div class="fp-page ch${a.ch}">${intro}<div class="fp-mob">${details(I('ListOrdered',16)+'本讲目录 · '+i+' 步',nav+firstMeter(items))}</div><div class="twocol"><article><div class="card reader fp-read">${blocks}</div>${end}</article>${side}</div></div>`
+}
+function deckDirectory(){
+ return '<div class="fp-deck-index"><h3>'+I('Download',16)+'全部仿真示例</h3>'+P('可直接下载 '+Object.keys(deckNames).length+' 份网表。点击电路名称可读相关原理与参数。共射电路的两份示例采用不同模型，运行前先看各自的设定。')+
+ Object.keys(deckNames).map(k=>{
+  const dest=JOURNEY.find(a=>a.blocks.some(b=>b.deck===k));
+  return '<div class="fp-deck-item">'+(dest.id==='spice'?'<span>'+deckNames[k]+' · 本讲</span>':A('start/'+dest.id,deckNames[k],'transjump'))+B('netDownload',I('Download',14)+'.cir','btn small',k,'aria-label="下载 '+deckNames[k]+' 网表"')+'</div>'
+ }).join('')+'</div>'
+}
+function spiceIndex(){
+ const direct=EX.filter(e=>e.spice==='direct'),repeat=EX.filter(e=>e.spice==='repeat');
+ return deckDirectory()+`<div class="fp-index">${P('按本站整理的题干，以下 '+direct.length+' 道书后题直接要求仿真或与 SPICE 比较。选一道，先看它要测的是工作点、增益、频率还是时间。')}
+ ${CH.filter(c=>direct.some(e=>e.ch===c.id)).map(c=>`<div class="fp-index-row"><b>${chap(c.id)}</b><div class="trail">${direct.filter(e=>e.ch===c.id).map(e=>A('examq/'+e.id,e.id,'ref','title="'+esc(e.title)+'"')).join('')}</div></div>`).join('')}
+ ${P('另有 4.13、9.22 要沿用前题的要求，做题时应同时查看前题。9.24 已明确免做 SPICE 验证。')}<div class="trail">${repeat.map(e=>A('examq/'+e.id,e.id,'ref')).join('')+A('examq/9.24','9.24','ref')}</div></div>`
+}
+function coachDetail(e){
+ if(!e.coach)return '';
+ const sim=e.spice?A('start/spice',I('Activity',16)+(e.spice==='direct'?'这题还要仿真 · 先看测量方法':'沿用前题 · 核对仿真要求'),'textlink'):'';
+ const first=JOURNEY.find(a=>a.ch===e.ch&&a.exercises.includes(e.id))||JOURNEY.find(a=>a.id!=='spice'&&a.exercises.includes(e.id));
+ return details(I('Route',16)+'读不懂题？一步一步来',steps(e.coach)+`<div class="trail">${sim}${first?A('start/'+first.id,'相关带练 · '+esc(first.title),'ref'):A('lesson/'+e.related[0]+'/begin','先补这一步 · '+esc(ls(e.related[0]).title),'ref')}</div>`,false,'first-coach')
+}
+function scopeFirst(k){
+ const ids=chapterSet(k).flatMap(c=>by(c.id).map(l=>l.id));
+ return `<div class="card fp-scope"><div><b>${I('Route',17)}先测自己会不会动笔</b><p>起步题检验第一步。做完整题还需要画图、列式和复核工作区。下面的考点按课程资料整理，实际考试以老师通知为准。</p><div class="trail">${A('scope/plan','按教学计划核对范围 '+I('ArrowRight',14),'textlink')+A('check'+(/^[1-9]$/.test(k)?'/'+k+'a':''),'换一道题检验 '+I('ArrowRight',14),'textlink')}</div></div>${firstMeter(ids)}${A('start'+(/^\d$/.test(k)?'/'+JOURNEY.find(a=>a.ch===+k).id:''),'新手带练 '+I('ArrowRight',15),'btn small')}</div>`
+}
+
+const chapterGoals=[
+ '',
+ '给出三端电压，能先判断工作区，再从静态电流算跨导、输入电阻和输出电阻。把电容接在正确的两点上，说明模型在什么频率下可以简化。',
+ '拿到一张版图，能区分画出的尺寸和有效尺寸。会用面积、周长估算寄生量，换成成本或发热问题时能把成品率和热阻用对。',
+ '遮住组态名称，找出输入、输出和公共端。会先求工作点再算带载增益，遇到差分对能画出两张半电路并说明电阻为何这样变。',
+ '能从参考节点列出每一股基流，反推实际镜像电流，检查输出余量。能说明差分级怎样合流、自偏置为何需要启动以及如何抵消温漂。',
+ '能由截止、饱和两侧的余量求最大正弦峰值，分别算负载功率、供电功率和最坏管耗，并解释交越失真发生在哪里。',
+ '先指出输入级、增益级、输出级和补偿支路。会说明何时可用虚短，区分直流失调、随机噪声、带宽限制和摆率限制。',
+ '能从一张电路画直流、中频、低频和高频等效图。找出零极点与截止频率，能解释时间常数估算和完整扫频有差异的原因。',
+ '能判断极性，按目标连接反馈支路，保留两端加载将前向与返回网络分开，再求有限环路增益下的增益和端口电阻。',
+ '能从频率图找到两种交越，量相位裕度和增益裕度，结合奈奎斯特图判稳。选过补偿以后还要验算摆率和输出范围。'
+];
+function coveragePage(){
+ const book=EX.filter(x=>x.doc<20),supp=EX.filter(x=>x.doc===20),pages=sum(DOC.slice(1,10).map(d=>d.pages)),goals=CH.slice(1);
+ const top=heads('按教学计划核对复习范围','每章先读“能否独立完成”，再挑一道题试。题号对应课程资料，能力要求按讲义与作业整理。',A('scope',I('ClipboardCheck',15)+'逐项考点','btn small')+ib('print','Printer','打印清单'),A('scope',I('ArrowLeft',15)+' 考点清单'));
+ const intro=`<section class="card reader check-scope"><h2>哪些范围可以核实</h2>
+ ${P('教学计划第 16 至 24 页列出九章共 '+book.length+' 道书后题。下方列出了这些题号。课堂附册另有 '+supp.length+' 组练习和思考题。九章讲义共 '+pages+' 页，按小节建立了索引，同一页可能对应多个知识点。')}
+ ${P('教学计划第 6 页规定平时作业 20 分，四个实验合计 20 分，开卷期末 60 分。现有资料没有逐题的期末考试范围和各章分值。课件页码可定位，不能据此推断每个知识点一定会考，或每种变式都已练过。')}
+ <div class="trail">${pdf(0,6,'计划 · 评分')+pdf(0,16,'计划 · 作业起页')+A('library/index','逐页查课件','ref')+A('library/fix','题面疑点与复算','ref')}</div></section>`;
+ const step=e=>A('examq/'+e.id,esc(e.id)+(S.grade[e.id]==='yes'?I('CircleCheck',14):S.grade[e.id]==='redo'?I('Repeat',14):''),'ref cov-ques','title="'+esc(e.title)+'" aria-label="'+esc(e.id+' '+e.title)+'"');
+ const items=goals.map(c=>{
+  const n=c.id,assign=book.filter(e=>e.ch===n),classroom=supp.filter(e=>e.ch===n),rows=by(n),gates=transFor(n);
+  return `<section class="card reader cov-ch ch${n}"><div class="spread"><h2>${A('chapter/'+n,chap(n)+' · '+esc(c.name))}</h2>${pdf(0,n+15,'计划第 '+(n+15)+' 页','textlink')}</div>
+  <div class="smallnote">${DOC[n].pages} 页课件　${rows.length} 节　${sum(rows.map(l=>l.units.length))} 个知识点　${sum(rows.map(l=>l.examples.length))} 道例题</div>
+  <h3>能否独立完成</h3>${P(chapterGoals[n])}
+  <div class="cov-links">${JOURNEY.filter(a=>a.ch===n).map(a=>A('start/'+a.id,'跟做 · '+esc(a.title)+I('ChevronRight',14),'transjump')).join('')}</div>
+  <div class="cov-line"><b>书后题 · ${assign.length}</b><div class="trail">${assign.map(step).join('')}</div></div>
+  ${classroom.length?`<div class="cov-line"><b>课堂题 · ${classroom.length}</b><div class="trail">${classroom.map(step).join('')}</div></div>`:''}
+  <div class="cov-line"><b>换题自检</b><div class="trail">${gates.map(t=>A('check/'+t.id,t.id.toUpperCase()+' · '+transTag(t),'ref')).join('')}</div></div>
+  <div class="spread cov-tail"><small>自评独立完成 ${EX.filter(e=>e.ch===n&&S.grade[e.id]==='yes').length} / ${assign.length+classroom.length} 组</small>${A('scope/'+n,'逐项检查 '+I('ArrowRight',15),'textlink')}</div></section>`
+ }).join('');
+ return top+`<div class="twocol coverage"><div>${intro+items}</div><aside class="rightcol"><section class="card rail"><h3>${I('Compass',17)}从哪里开始</h3>
+ <p>还不认识元件，先练导线、电阻和电流方向。如果已会读图，先独立做一道换题自检。计算错了，回看相应的一步，再做原题。</p>
+ ${A('start/wires','从电源和电阻学起','transjump')+A('start','零基础路线','transjump')+A('check','换题自检','transjump')+A('papers','限时练习','transjump')}</section>
+ <section class="card rail"><h3>${I('PencilLine',17)}分开记录</h3>
+ <p>数字与判断由网页核对。完整作业的画图、假设和推导需要自己对照答案。只看懂题解时，请用“看懂了解法”。</p>
+ ${navTotal([['独立答对自检',transPassed(),TRAN.length],['自评完成书后题',book.filter(e=>S.grade[e.id]==='yes').length,book.length]])}</section>
+ <section class="card rail"><h3>${I('Activity',17)}实验与仿真</h3>
+ <p>${book.filter(e=>e.spice==='direct').length} 道书后题的题干明确提到仿真或 SPICE，另有两道沿用前题。正式实验还要自己搭电路、读数并写报告。</p>
+ ${A('start/spice','查看测量方法与题号','transjump')+A('experiments','四个实验要求','transjump')}</section></aside></div>`
+}
+
+
+
+// transfer
+const TRAN=window.IC_COURSE.transfer||[];
+const transFor=ch=>TRAN.filter(t=>t.ch===+ch);
+const transState=t=>S.transfer[t.id]||{v:['','',''],pick:-1,mode:'draft',helped:false,tries:0};
+const isEntry=s=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(firstNumber(s))&&Number.isFinite(Number(firstNumber(s)));
+const transResult=(t,z=transState(t))=>[...t.parts.map((p,i)=>isEntry(z.v[i])&&firstOK(Number(firstNumber(z.v[i])),p.a)),z.pick===t.why.k];
+function transTag(t,z=transState(t)){
+ if(z.mode==='mark'&&transResult(t,z).every(Boolean))return z.helped?'重算正确':'独立答对';
+ return z.mode==='show'?'已看解法':z.tries?'待重算':z.mode==='hint'||z.helped?'已看提示':z.v.some(Boolean)||z.pick!==-1?'继续作答':'待练习'
+}
+const transClean=t=>transTag(t)==='独立答对';
+const transPassed=(a=TRAN)=>a.filter(transClean).length;
+const transLink=(t,cls='ref')=>A('check/'+t.id,t.id.toUpperCase()+' · '+esc(t.title),cls);
+function transPanel(n){
+ const a=transFor(n);
+ return `<div class="fp-switch"><div class="spread"><b>${I('ClipboardCheck',17)}换题自检</b>${A('check','全部 '+TRAN.length+' 题 '+I('ArrowRight',15),'textlink')}</div><p class="smallnote">合上讲解，自己列式。三步计算和一个判断都对，再练整道作业。</p>${a.map(t=>transLink(t,'transjump')).join('')}</div>`
+}
+function transHome(){
+ const count=transPassed(),n=TRAN.filter(t=>t.id in S.transfer&&transTag(t)!=='待练习').length;
+ const next=TRAN.find(t=>transTag(t)==='继续作答')||TRAN.find(t=>transTag(t)==='待练习')||TRAN.find(t=>!transClean(t));
+ return heads('换题自检','读完一章，合上例题，拿张纸试一试。每题有三步计算和一个判断，题目按课程内容自编。',A('start',I('Route',16)+'回到带练','btn small')+A('scope',I('ClipboardCheck',16)+'考点清单','btn small'))+
+ `<div class="twocol transfer-home"><div><section class="card check-intro"><div class="spread"><h2>独立答对 ${count} / ${TRAN.length}</h2><small>已经开始 ${n} 题</small></div>${bar(count,TRAN.length)}<p>先自己画图，标出方向和单位。填好四项后一起核对。答错时会提示哪一步要重算。看过提示或解法后答对，单独记作“重算正确”。</p><div class="actions">${next?A('check/'+next.id,I('PencilLine',16)+(n?'接着做 ':'从 ')+next.id.toUpperCase()+(n?'':' 开始'),'btn primary small'):A('papers','做一次限时练习','btn primary small')}</div></section>
+ ${CH.slice(1).map(c=>section(chap(c.id)+' · '+esc(c.name),A('chapter/'+c.id,'本章讲解 '+I('ArrowRight',15),'textlink'))+
+ '<div class="card grouped">'+transFor(c.id).map(t=>A('check/'+t.id,`<span class="fp-number">${transClean(t)?I('Check',16):t.id.toUpperCase()}</span><span class="fp-info"><b>${esc(t.title)}</b><small>${t.topics.slice(0,2).map(id=>esc(ls(id).title)).join(' · ')}</small></span><span class="fp-score">${transTag(t)} ${I('ChevronRight',14)}</span>`,'fp-row ch'+c.id)).join('')+'</div>').join('')}</div>
+ <aside class="rightcol"><section class="card rail"><h3>${I('Compass')}怎样判断自己会做了</h3><p>每章两题，分别练不同的思路。第一遍尽量不看提示。如果答错，先找错因，弄懂后隔天点“重做”。重做会重新记录本轮结果。</p><p>自检能查出某一步的错误。完整电路的画图、推导、仿真和变式，还需要用作业与限时练习检验。</p>${A('exam','作业与课堂题','textlink')+A('train','换数字练计算','textlink')+A('papers','限时练习','textlink')}</section>
+ <section class="card rail"><h3>${I('Repeat')}还要再试</h3>${TRAN.filter(t=>transState(t).helped).map(t=>transLink(t,'transjump')).join('')||'<p>看过解法或重算过的题会出现在这里。</p>'}</section></aside></div>`
+}
+function transPage(id){
+ if(!id)return transHome();
+ const t=get(TRAN,id);if(!t)return '';
+ const z=transState(t),index=TRAN.indexOf(t),next=TRAN[index+1],prev=TRAN[index-1];
+ const trail=A('check',I('ArrowLeft',15)+' 换题自检')+'　/　'+chap(t.ch)+' · '+id.toUpperCase();
+ const intro=heads(esc(t.title),'',ib('copy','Link','复制链接','check/'+t.id)+ib('print','Printer','打印本题'),trail);
+ const fields=t.parts.map((f,i)=>`<div class="tx-row" data-row="${i}"><label for="tx${i}"><i>${i+1}</i><span>${esc(f.q)}</span></label><div class="first-entry"><input id="tx${i}" data-tx="${i}" type="text" maxlength="34" autocomplete="off" autocapitalize="off" value="${esc(z.v[i])}" aria-describedby="txu${i}" placeholder="填数字"><span id="txu${i}">${esc(f.unit)}</span></div><span class="tx-status" aria-live="polite"></span></div>`).join('');
+ const opts=t.why.choices.map((s,i)=>`<label><input type="radio" name="why" value="${i}" ${z.pick===i?'checked':''}><span>${esc(s)}</span></label>`).join('');
+ return `<div class="transfer-page ch${t.ch}">${intro}<div class="twocol"><article>
+ <div class="card reader tx-task"><div class="spread"><h2>${I('PencilLine',18)}先在纸上列式</h2><small id="txTag">${transTag(t)}</small></div>${body(t.stem)}
+ <form id="transForm" novalidate data-id="${id}"><div class="tx-grid">${fields}</div>
+ <fieldset data-row="3" class="tx-reason"><legend><i>4</i> ${esc(t.why.q)}</legend>${opts}<span class="tx-status" aria-live="polite"></span></fieldset>
+ <div class="smallnote tx-note">只填数字，按右侧单位计算，保留至少三位有效数字。容许 0.5% 的相对误差。数值为零就填 0。</div>
+ <div class="actions tx-tools"><button class="btn primary small" type="submit">核对四项</button>${B('txHint','看提示','btn small')+B('txShow','看解法','btn small')+B('txReset',I('RotateCcw',14)+'重做','inline tiny-first')}</div>
+ <div id="txReply" role="status" aria-live="polite" tabindex="-1"></div>
+ <div class="first-print">${transSolution(t)}</div></form>
+ </div>
+ <nav class="lessonprevnext">${prev?A('check/'+prev.id,'<small>上一题</small>'+prev.id.toUpperCase()+' '+prev.title):A('check','全部自检题')}${next?A('check/'+next.id,'<small>下一题</small>'+next.id.toUpperCase()+' '+next.title):A('papers','限时练习 '+I('ArrowRight',15))}</nav>
+ </article><aside class="rightcol"><section class="card rail"><h3>${I('BookOpenText')}卡在哪一步</h3>${t.topics.map(i=>lt(i)).join('')}${A('start/'+t.guide,'带练 · '+esc(pathItem(t.guide).title),'transjump')+A('scope/'+t.ch,'本章考点清单','transjump')}</section>
+ <section class="card rail"><h3>${I('Route')}接着练</h3>${transFor(t.ch).filter(x=>x!==t).map(x=>transLink(x,'transjump')).join('')}${transMore(t)}${A('check','所有自检题','transjump')}</section></aside></div></div>`
+}
+function transMore(t){return t.more?A('examq/'+t.more,t.more+' · '+esc(ex(t.more).title),'transjump'):A('quiz/l'+t.topics[0],'继续本节自测','transjump')}
+function transSolution(t){
+ return '<h3>按步骤验算</h3>'+steps([...t.parts.map(p=>p.explain),'选择“'+t.why.choices[t.why.k]+'”。'+t.why.explain])
+}
+
+function txRead(form){
+ return {v:$$('[data-tx]',form).map(el=>String(el.value).slice(0,34)),pick:Number($('[name=why]:checked',form)?.value??-1)}
+}
+function txFeedback(t,z,flags){
+ const n=flags.filter(Boolean).length;
+ if(z.mode==='draft')return '';
+ if(z.mode==='hint')return '<h3>从这里起步</h3>'+steps(t.parts.map(f=>f.hint));
+ if(z.mode==='mark'&&n<4){
+  const hints=t.parts.flatMap((p,i)=>{
+   if(flags[i])return [];
+   const value=Number(firstNumber(z.v[i]));
+   const issue=p.a!==0&&firstOK(-value,p.a)?'数值大小正确，再看电压、电流或相移的正方向。':p.a!==0&&[1e-6,.001,1000,1e6].some(v=>firstOK(value*v,p.a))?'先统一单位，检查千、毫、微这些数量级。':'';
+   return [`第 ${i+1} 步　${issue}${p.hint}`]
+  });
+  if(!flags[3])hints.push('第 4 步　重新圈出发生变化的条件。'+(!n?'先从前面的计算看起。':'检查原来使用的公式是否仍然适用。'));
+  return `<h3>答对 ${n} / 4 项</h3>${body(hints)}<p class="smallnote">可以直接修改上面的答案再核对。暂时没有思路时，打开分步解法。</p>`
+ }
+ const message=z.mode==='mark'?(z.helped?'重算正确 · 4 / 4':'独立答对 · 4 / 4'):'先跟着算一次';
+ return `<h3 class="tx-good">${I(z.mode==='mark'?'CircleCheck':'Lightbulb',18)}${message}</h3>${transSolution(t)}<p class="smallnote">${z.helped?'这轮已经看过提示或解法。先做别的题，隔天再点“重做”试一次。':'能说出第四步的理由后，再合上答案独立做一道完整题。'}</p>${transMore(t)}`
+}
+function txPaint(focus=false){
+ const form=$('#transForm');if(!form)return;
+ const t=get(TRAN,form.dataset.id),z=transState(t),flags=transResult(t,z),marked=z.mode==='mark',done=marked&&flags.every(Boolean),reply=$('#txReply');
+ $$('[data-row]',form).forEach((el,i)=>{
+  el.classList.toggle('tx-yes',marked&&flags[i]);
+  el.classList.toggle('tx-again',marked&&!flags[i]);
+  $('.tx-status',el).textContent=!marked?'':flags[i]?'正确':'再看一次';
+ });
+ $('#txTag').textContent=transTag(t);
+ $$('input,button:not([data-act=txReset])',form).forEach(el=>el.disabled=done);
+ reply.innerHTML=txFeedback(t,z,flags);
+ if(reply.innerHTML){fitMath(reply);if(focus){reply.focus({preventScroll:true});reply.scrollIntoView({block:'nearest'})}}
+}
+function txEdit(input){
+ const form=input.closest('#transForm');if(!form)return;
+ const t=get(TRAN,form.dataset.id),z=transState(t),clear=z.mode==='mark';
+ Object.assign(z,txRead(form));if(clear)z.mode='draft';S.transfer[t.id]=z;save();
+ if(clear)txPaint();else $('#txTag').textContent=transTag(t)
+}
+function txAction(cmd){
+ const form=$('#transForm');if(!form)return false;
+ const t=get(TRAN,form.dataset.id),z=transState(t),reply=$('#txReply');
+ Object.assign(z,txRead(form));
+ if(cmd==='txReset'){
+  delete S.transfer[t.id];$$('[data-tx]',form).forEach(el=>el.value='');$$('[type=radio]',form).forEach(el=>el.checked=false);
+  save();txPaint();$('#tx0').focus();return true
+ }
+ if(cmd==='txMark'){
+  const invalid=z.v.findIndex(s=>!isEntry(s));
+  if(invalid!==-1||z.pick===-1){
+   const target=invalid!==-1?$('#tx'+invalid):$('input[type=radio]',form);
+   const msg=invalid!==-1?'第 '+(invalid+1)+' 步请按右侧单位填一个有效数字。':'第 4 步还需要选一项判断。';
+   toast(msg);reply.innerHTML='<p class="invalid-num">'+msg+'</p>';target.focus();return true
+  }
+  z.mode='mark';z.tries++;if(!transResult(t,z).every(Boolean))z.helped=true
+ }else if(cmd==='txHint'||cmd==='txShow'){
+  z.mode=cmd==='txHint'?'hint':'show';z.helped=true
+ }else return false;
+ S.transfer[t.id]=z;save();txPaint(true);return true
+}
+
+
+
 // state
 const STORE='buaa.ic.study.2026.v1';
-const fresh=()=>({v:1,theme:'light',size:1,hide:false,last:'',anchor:'',read:{},master:{},marks:{},notes:{},answers:{},grade:{},checks:{},labs:{},bookpages:{},recall:{},deck:{},labdata:{},sets:{},training:{},paper:{},history:[]});
+const fresh=()=>({v:1,theme:'light',size:1,hide:false,last:'',anchor:'',read:{},master:{},marks:{},notes:{},answers:{},grade:{},checks:{},labs:{},bookpages:{},recall:{},deck:{},labdata:{},sets:{},first:{},transfer:{},training:{},paper:{},history:[]});
 let S=fresh(),localOK=true;
 const readCount=c=>(c==null?LS:by(c)).filter(l=>S.read[l.id]).length;
 const done=l=>l.tests?.length&&l.tests.every(q=>S.answers[q.id]?.ok);
@@ -2205,7 +2854,7 @@ function clean(x){
   }
  }
  d.last=ls(x.last)?x.last:'';
- d.anchor=['intro','test','model','method','related'].includes(x.anchor)||/^[ux]\d+$/.test(x.anchor)?x.anchor:'';
+ d.anchor=['intro','begin','test','model','method','related'].includes(x.anchor)||/^[ux]\d+$/.test(x.anchor)?x.anchor:'';
  d.theme=x.theme==='dark'?'dark':'light';d.size=[.95,1,1.125,1.25].includes(x.size)?x.size:1;d.hide=!!x.hide;
  d.history=Array.isArray(x.history)?x.history.slice(0,60):[];
  for(const k of Object.keys(d.notes))d.notes[k]=String(d.notes[k]).slice(0,18000);
@@ -2233,7 +2882,7 @@ async function restore(file){
   const preview=clean(obj.state);
   validateImport(preview);
   pending=preview;
-  mod('载入学习备份',P('备份中有 '+Object.values(pending.read).filter(Boolean).length+' 节已读内容、'+Object.keys(pending.answers).length+' 道自测记录和 '+Object.keys(pending.notes).length+' 份笔记。导入会替换此浏览器中本课程的记录。')+`<div class="actions">${B('backup','先备份现有记录','btn')+B('restoreNow','确认导入','btn primary')+B('close','取消','btn')}</div>`);
+  mod('载入学习备份',P('备份中有 '+Object.values(pending.read).filter(Boolean).length+' 节已读内容、'+Object.keys(pending.first).length+' 道起步题记录、'+Object.keys(pending.transfer).length+' 道换题自检记录、'+Object.keys(pending.answers).length+' 道自测记录和 '+Object.keys(pending.notes).length+' 份笔记。导入会替换此浏览器中本课程的记录。')+`<div class="actions">${B('backup','先备份现有记录','btn')+B('restoreNow','确认导入','btn primary')+B('close','取消','btn')}</div>`);
  }catch{pending=null;mod('无法导入',P('文件不是有效的集成电路学习备份。当前记录保持不变。')+`<div class="actions">${B('settings','返回设置','btn')}</div>`)}
 }
 function validateImport(obj){
@@ -2261,6 +2910,17 @@ function validateImport(obj){
   for(const [k,n] of Object.entries(v.grades)){
    const [j,i]=k.split('-').map(Number);ok(/^\d+-\d+$/.test(k)&&nat(n)&&n<=p.written[j]?.rubric?.[i]?.[0])
   }
+ }
+ for(const [id,v] of Object.entries(obj.transfer)){
+  const t=get(TRAN,id);
+  ok(t&&map(v)&&Array.isArray(v.v)&&v.v.length===3&&v.v.every(x=>typeof x==='string'&&x.length<=34));
+  ok(v.pick===-1||choice(v.pick));ok(nat(v.tries)&&typeof v.helped==='boolean'&&['draft','mark','hint','show'].includes(v.mode));
+  if(v.mode==='mark')ok(v.tries&&v.v.every(isEntry)&&choice(v.pick)&&(v.helped||transResult(t,v).every(Boolean)));
+  if(v.mode==='show'||v.mode==='hint'||v.tries>1)ok(v.helped)
+ }
+ for(const [id,v] of Object.entries(obj.first)){
+  ok(own(FIRST,id)&&map(v)&&typeof v.val==='string'&&v.val.length<=34&&['wrong','pass','helped','hint','solution'].includes(v.status));
+  if(v.status==='pass'||v.status==='helped')ok(v.val.trim()!==''&&firstOK(Number(v.val),FIRST[id].a))
  }
  for(const [id,v] of Object.entries(obj.training))ok(numerical.some(a=>a[0]===id)&&nat(v.seed)&&nat(v.attempts)&&nat(v.solved)&&v.solved<=v.attempts&&(v.result==null||typeof v.result==='boolean')&&(v.entry==null||typeof v.entry==='string'));
  for(const h of obj.history)ok(get(PAPERS,h?.id)&&nat(h.time)&&nat(h.mc)&&nat(h.work)&&typeof h.marked==='boolean');
@@ -2319,6 +2979,8 @@ function render(keep=false){
  completeExpired();
  let html='',seq=++pageSeq;
  if(route==='home')html=home();
+ else if(route==='check')html=transPage(args[0]);
+ else if(route==='start')html=primerPage(args[0]);
  else if(route==='chapter'&&/^[0-9]$/.test(args[0]))html=chapter(+args[0]);
  else if(route==='lesson'&&ls(args[0])?.units)html=lesson(ls(args[0]));
  else if(route==='map')html=mapPage(args[0]);
@@ -2348,6 +3010,7 @@ function render(keep=false){
  if(typeof mountReview==='function')mountReview();
  if(typeof mountQuiz==='function')mountQuiz();
  if(typeof mountPapers==='function')mountPapers();
+ firstProgress();txPaint();
  if(typeof mountSources==='function')mountSources();
  window.scrollTo(0,keep?old:0);
  if(route==='lesson'&&ls(args[0])?.units){
@@ -2356,7 +3019,7 @@ function render(keep=false){
  }
  if(route==='read'&&DOC[+args[0]])openPdf(+args[0],+args[1]||1);
  if(route==='chapter'&&args[1]==='questions')$('.chapter-page .exlink')?.scrollIntoView();
- requestAnimationFrame(()=>{if(seq!==pageSeq)return;fitMath(core);if(!keep&&route==='lesson'&&args[1]&&/^(?:[ux]\d+|model|test|method|related|intro)$/.test(args[1]))jumpTo(args[1])})
+ requestAnimationFrame(()=>{if(seq!==pageSeq)return;fitMath(core);if(!keep&&route==='lesson'&&args[1]&&/^(?:[ux]\d+|model|test|method|related|intro|begin)$/.test(args[1]))jumpTo(args[1])})
 }
 function action(a,v,b,e){
  switch(a){
@@ -2385,6 +3048,8 @@ function action(a,v,b,e){
  case 'openpdf':openPdf(...v.split('-').map(Number));break;
  case 'search':openSearch();break;
  default:
+ if(a.startsWith('tx')&&txAction(a))break;
+ if(firstAction(a,v,b))break;
  if(typeof readerAction==='function'&&readerAction(a,v,b,e))break;
  if(typeof sourceAction==='function'&&sourceAction(a,v,b,e))break;
  if(typeof labAction==='function'&&labAction(a,v,b,e))break;
@@ -2414,6 +3079,9 @@ function boot(){
  document.addEventListener('input',e=>{
   const b=e.target;
   if(b.id==='gainSlide')heroUpdate();
+  if(b.matches('#transForm input'))txEdit(b);
+  if(b.matches('.measured input'))moveMeasured(b);
+  if(b.closest('.divider-board'))dividerUpdate(b.closest('.divider-board'));
   if(b.matches('[data-lab-input]'))updateLab(true);
   if(typeof libraryInput==='function')libraryInput(b);
   if(typeof reviewInput==='function')reviewInput(b);
@@ -2426,7 +3094,7 @@ function boot(){
   if(b.id==='docSection')setPage(+b.value);
   if(typeof applyChange==='function')applyChange(b)
  });
- document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='docJump')setPage(+$('#pagenum').value+(activeFile.print?19:0));else if(typeof handleForm==='function')handleForm(e.target)});
+ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='transForm')txAction('txMark');else if(e.target.matches('form.first-form'))submitFirst(e.target);else if(e.target.id==='docJump')setPage(+$('#pagenum').value+(activeFile.print?19:0));else if(typeof handleForm==='function')handleForm(e.target)});
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#modal').open)showMenu(false);
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!$('#modal').open||$('#searchField'))openSearch();return}

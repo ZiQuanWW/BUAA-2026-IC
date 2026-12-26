@@ -13,11 +13,11 @@ def payload(key, path):
     return f'<script type="application/octet-stream" id="{key}">{encoded(path)}</script>'
 
 def inline_script(match):
-    code = (ROOT / match[1]).read_text(encoding="utf-8").replace("</script", r"<\/script")
+    code = (ROOT / match[1].split("?", 1)[0]).read_text(encoding="utf-8").replace("</script", r"<\/script")
     return f"<script>{code}</script>"
 
 def inline_style(match):
-    return "<style>" + (ROOT / match[1]).read_text(encoding="utf-8") + "</style>"
+    return "<style>" + (ROOT / match[1].split("?", 1)[0]).read_text(encoding="utf-8") + "</style>"
 
 def build():
     template = (ROOT / "index.html").read_text(encoding="utf-8")

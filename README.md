@@ -1,16 +1,25 @@
 # 北航 2026 集成电路与系统分析设计方法
 
-**[打开交互学习手册](https://ziquanww.github.io/BUAA-2026-IC/)**　·　[知识图谱](https://ziquanww.github.io/BUAA-2026-IC/#map)　·　[一题串联九章](https://ziquanww.github.io/BUAA-2026-IC/#case)　·　[作业与课堂题](https://ziquanww.github.io/BUAA-2026-IC/#exam)　·　[课程实验](https://ziquanww.github.io/BUAA-2026-IC/#experiments)　·　[资料库与离线版](https://ziquanww.github.io/BUAA-2026-IC/#library/source)
+**[打开交互学习手册](https://ziquanww.github.io/BUAA-2026-IC/)**　·　[零基础入门](https://ziquanww.github.io/BUAA-2026-IC/#start)　·　[核对复习范围](https://ziquanww.github.io/BUAA-2026-IC/#scope/plan)　·　[知识图谱](https://ziquanww.github.io/BUAA-2026-IC/#map)　·　[一题串联九章](https://ziquanww.github.io/BUAA-2026-IC/#case)　·　[作业与课堂题](https://ziquanww.github.io/BUAA-2026-IC/#exam)　·　[课程实验](https://ziquanww.github.io/BUAA-2026-IC/#experiments)　·　[资料库与离线版](https://ziquanww.github.io/BUAA-2026-IC/#library/source)
 
 一只输入管怎样把几毫伏变成电流？把它接上电流镜、输出级和反馈网络后，哪些变化能放大，哪些会引起削顶或振荡？这份手册沿一条信号通路，把九章的器件模型、分析方法和设计检查连在一起。
 
-预备知识和九章共 81 节，包含 322 个知识点、162 道分步例题与 324 道带解析的自测。电路部分配有 40 种可高亮支路的示意图、46 处原图导读和 73 个能改变参数的模型。每节有独立讲解，可以直接在网页上读原理、看推导和解题，原资料用于对照图号、条件与原文。
+预备知识和九章共 81 节，包含 322 个知识点、162 道分步例题与 324 道带解析的自测。正文配有 40 种可高亮支路的示意图、46 处原图导读和 73 个能改变参数的模型。每节有独立讲解，可以直接在网页上读原理、看推导和解题，原资料用于对照图号、条件与原文。
+
+## 第一次学电路
+
+[零基础入门](https://ziquanww.github.io/BUAA-2026-IC/#start) 共 21 讲。前 8 讲从电源、导线和电阻讲起，接着用 12 讲带做九章例题，最后一讲学习仿真。入门路线增加 12 幅分步示意图，还可以练习识别六种基本放大器、切换差模和共模、自己连接负反馈电路。
+
+1. 从[第一只电阻](https://ziquanww.github.io/BUAA-2026-IC/#start/wires)开始。先沿电流走一圈，再给[分压器接上负载](https://ziquanww.github.io/BUAA-2026-IC/#start/divide)。21 讲各有两道计算题，81 个小节各有一道起步题，共 123 道，按右侧单位填数字。
+2. 先盖住例解画图。学会[识别放大器](https://ziquanww.github.io/BUAA-2026-IC/#start/stages)和[拆差分对](https://ziquanww.github.io/BUAA-2026-IC/#start/pair)后，再做[共射十二问](https://ziquanww.github.io/BUAA-2026-IC/#start/band)、[两级反馈](https://ziquanww.github.io/BUAA-2026-IC/#start/loop)和[稳定性判定](https://ziquanww.github.io/BUAA-2026-IC/#start/stable)。78 组原题都能展开“读不懂题？一步一步来”查看起手方法。
+3. 每章学完做两道[换题自检](https://ziquanww.github.io/BUAA-2026-IC/#check)。每题有三步计算和一个判断，先独立答完再核对。看过提示或解法后的正确记录与独立答对分开统计。起步题与换题自检的相对误差容限为 0.5%。
+4. 用[范围核对页](https://ziquanww.github.io/BUAA-2026-IC/#scope/plan)按章比较讲解、教学计划题号与课堂题。九章课件共 635 页，页码索引用来核对来源。实际考试范围和各章分值以授课教师通知为准。
 
 ## 按学习目标选择入口
 
 | 想完成的事 | 建议顺序 |
 | --- | --- |
-| 第一次学电路 | 从 [预备知识](https://ziquanww.github.io/BUAA-2026-IC/#chapter/0) 练习分压、KCL 和相量，再读 [BJT 的偏置与跨导](https://ziquanww.github.io/BUAA-2026-IC/#lesson/101)。先判工作区，再画小信号图。 |
+| 第一次学电路 | 先读 [一根导线上的电压](https://ziquanww.github.io/BUAA-2026-IC/#start/wires)，再看 [三只脚的晶体管](https://ziquanww.github.io/BUAA-2026-IC/#start/devices)，从 [第一章起步题](https://ziquanww.github.io/BUAA-2026-IC/#lesson/101/begin) 进入正文。 |
 | 找出薄弱环节 | 先做 [20 道入门自测](https://ziquanww.github.io/BUAA-2026-IC/#quiz/diag)，从 [错题与收藏](https://ziquanww.github.io/BUAA-2026-IC/#saved) 返回对应讲解。读到“试着回答”时遮住正文，独立说一遍理由。 |
 | 把图和式子对应起来 | 先在 [镜像负载差分级](https://ziquanww.github.io/BUAA-2026-IC/#lesson/405/u0) 点选输入对、尾源与镜像支路，再用 [互动实验](https://ziquanww.github.io/BUAA-2026-IC/#lab) 改一个参数，观察曲线与工作点。 |
 | 独立算题 | 隐藏例解，拿纸笔先算。[作业与课堂题](https://ziquanww.github.io/BUAA-2026-IC/#exam) 分开呈现题干、提示、核对要点和题解。[24 类变式计算](https://ziquanww.github.io/BUAA-2026-IC/#train) 支持换数重练，按指定单位和 1% 相对误差判定。 |
@@ -50,6 +59,8 @@
 
 ## 实验与测量记录
 
+[第一次用仿真检查手算](https://ziquanww.github.io/BUAA-2026-IC/#start/spice) 讲解工作点、直流扫描、交流扫频和瞬态分析。22 道书后题的题干明确提到仿真或 SPICE，另有 4.13 和 9.22 沿用前题要求。网页内提供 9 个经 ngspice 验算的示例，可点击下载网表。重新运行示例需要另备电路仿真器。
+
 四项实验各有要求、原电路、必测项目和报告检查表。可填入自己的仿真读数，复核增益、阻抗或频率响应，导出 Markdown 记录。互动实验采用题设下的解析模型，实际课程报告应使用自己的仿真电路与数据。
 
 1. [共射放大器分析与设计](https://ziquanww.github.io/BUAA-2026-IC/#experiments/1)　[1–3 页](https://ziquanww.github.io/BUAA-2026-IC/#read/22/1)
@@ -75,7 +86,7 @@
 ## 离线阅读与进度
 
 1. 在 [资料与来源](https://ziquanww.github.io/BUAA-2026-IC/#library/source) 里点“下载离线版”。下载的是约 102 MB 的单个 HTML 文件，内嵌 23 份 PDF、公式字体、程序与阅读器。保存后用电脑浏览器直接打开，阅读和练习均可在断网状态下进行。
-2. 已读、掌握标记、笔记、错题、回忆卡、自测、限时练习和实验数据保存在当前浏览器。网页版和本地文件各自保存。更换设备或版本前，先在右上角“阅读设置与进度备份”导出 JSON，再在目标端导入。导入前可先备份目标端原记录。
+2. 已读、掌握标记、笔记、错题、起步题、换题自检、回忆卡、自测、限时练习和实验数据保存在当前浏览器。网页版和本地文件各自保存。更换设备或版本前，先在右上角“阅读设置与进度备份”导出 JSON，再在目标端导入。导入前可先备份目标端原记录。
 3. “复制定位链接”生成线上地址，可分享给同学。笔记和自测记录不会写入该链接。
 
 ## 本地运行与维护
